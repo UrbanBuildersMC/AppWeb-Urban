@@ -1,0 +1,1416 @@
+<!DOCTYPE html>
+<html lang="es" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>UrbanBuilders Academia</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    :root {
+      --bg-main: #0b0b0c;
+      --bg-card: #141416;
+      --bg-card-hover: #1c1c20;
+      --border-subtle: #242429;
+      --accent-gold: #facc15;
+      --accent-orange: #f97316;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background-color: var(--bg-main);
+      color: #f4f4f5;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      padding-bottom: 84px;
+    }
+    .gold-gradient {
+      background: linear-gradient(135deg, #facc15 0%, #f97316 100%);
+    }
+    .gold-text {
+      background: linear-gradient(135deg, #fde047 0%, #fb923c 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    .card {
+      background-color: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: 16px;
+    }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    html { -webkit-text-size-adjust: 100%; scroll-behavior:smooth; }
+    body { padding-bottom: calc(78px + env(safe-area-inset-bottom)); }
+    button, input, textarea, select { touch-action: manipulation; }
+    button { min-height: 40px; }
+    img { max-width:100%; }
+    .safe-bottom { padding-bottom: calc(10px + env(safe-area-inset-bottom)); }
+    .admin-tab { border:1px solid #292929; background:#141416; color:#a1a1aa; border-radius:999px; padding:10px 13px; font-size:12px; font-weight:700; white-space:nowrap; }
+    .admin-tab.active { background:linear-gradient(135deg,#facc15,#f97316); color:#111; border-color:transparent; }
+    .admin-panel { display:none; }
+    .admin-panel.active { display:block; }
+    .metric { background:#141416; border:1px solid #292929; border-radius:14px; padding:13px; }
+    .gallery-image { cursor:zoom-in; }
+    #imageLightbox { position:fixed; inset:0; z-index:100; background:rgba(0,0,0,.94); display:none; align-items:center; justify-content:center; padding:18px; }
+    #imageLightbox.open { display:flex; }
+    #imageLightbox img { max-width:100%; max-height:82vh; object-fit:contain; border-radius:12px; }
+    @media(max-width:380px){ .mobile-nav-label{font-size:9px;} .admin-tab{padding:9px 10px;} }
+    @media (display-mode: standalone) { body { padding-top: env(safe-area-inset-top); } }
+  </style>
+</head>
+<body>
+
+  <!-- CABECERA SUPERIOR -->
+  <header class="sticky top-0 z-40 bg-[#0b0b0c]/95 backdrop-blur border-b border-[#242429] px-4 py-3">
+    <div class="max-w-5xl mx-auto flex items-center justify-between gap-3">
+      <div class="flex items-center gap-3 cursor-pointer" onclick="switchTab('home')">
+        <img src="logo.png" alt="UrbanBuilders Logo" class="w-9 h-9 object-contain rounded-lg" />
+        <div class="leading-tight">
+          <div class="font-bold text-base gold-text">UrbanBuilders</div>
+          <div class="text-[11px] text-zinc-400" data-i18n="header_sub">Academia</div>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2">
+        <select id="langSelect" onchange="changeLanguage(this.value)" class="bg-[#141416] border border-[#2c2c33] text-xs font-semibold text-zinc-200 rounded-lg px-2.5 py-2 outline-none cursor-pointer">
+          <option value="es">ES</option>
+          <option value="en">EN</option>
+          <option value="fr">FR</option>
+          <option value="pt">PT</option>
+        </select>
+        <button id="authHeaderBtn" onclick="switchTab('auth')" class="gold-gradient text-black font-bold text-xs sm:text-sm px-4 py-2 rounded-xl flex items-center gap-1.5 hover:opacity-90 transition">
+          <img id="authHeaderHead" src="https://mc-heads.net/avatar/Steve/32" class="hidden w-6 h-6 rounded-md" alt="Avatar"/><span id="authHeaderText" data-i18n="btn_login">Entrar</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- CONTENIDO PRINCIPAL -->
+  <main class="max-w-5xl mx-auto px-4 py-5 space-y-6">
+
+    <!-- 1. INICIO -->
+    <section id="tab-home" class="space-y-6">
+      <!-- HERO LIMPIO SOLO CON LOGO.PNG -->
+      <div class="card p-6 sm:p-8 flex flex-col sm:flex-row items-center justify-between gap-6 relative overflow-hidden">
+        <div class="space-y-3 max-w-lg z-10 text-center sm:text-left">
+          <span class="inline-block text-[11px] font-bold tracking-wider uppercase px-2.5 py-1 rounded-full bg-amber-500/15 text-amber-400 border border-amber-500/30" data-i18n="hero_badge">ACADEMIA</span>
+          <h1 class="text-3xl sm:text-4xl font-extrabold gold-text">UrbanBuilders</h1>
+          <p class="text-zinc-300 text-sm sm:text-base" data-i18n="hero_desc">Aprende a construir como un profesional en Minecraft con guías, comandos y herramientas.</p>
+          <div class="pt-2">
+            <button onclick="switchTab('auth')" class="gold-gradient text-black font-bold text-sm px-6 py-3 rounded-xl hover:opacity-90 transition" data-i18n="hero_cta">
+              Iniciar con Minecraft
+            </button>
+          </div>
+        </div>
+        <div class="flex-shrink-0 flex items-center justify-center">
+          <img src="logo.png" alt="UrbanBuilders Logo" class="w-28 h-28 sm:w-36 sm:h-36 object-contain drop-shadow-[0_0_24px_rgba(250,204,21,0.28)]" />
+        </div>
+      </div>
+
+      <!-- ACCESOS RÁPIDOS -->
+      <div class="grid grid-cols-3 gap-3">
+        <button onclick="switchTab('commands')" class="card p-4 text-center hover:bg-[#1c1c20] transition space-y-1.5">
+          <div class="w-10 h-10 mx-auto rounded-xl bg-amber-500/15 text-amber-400 flex items-center justify-center font-mono font-bold">&gt;_</div>
+          <div class="font-bold text-sm" data-i18n="nav_commands">Comandos</div>
+          <div class="text-[11px] text-zinc-400" data-i18n="quick_cmd_sub">Guía técnica</div>
+        </button>
+        <button onclick="switchTab('academy')" class="card p-4 text-center hover:bg-[#1c1c20] transition space-y-1.5">
+          <div class="w-10 h-10 mx-auto rounded-xl bg-orange-500/15 text-orange-400 flex items-center justify-center text-lg">🎓</div>
+          <div class="font-bold text-sm" data-i18n="nav_academy">Academia</div>
+          <div class="text-[11px] text-zinc-400" data-i18n="quick_acad_sub">Tutoriales</div>
+        </button>
+        <button onclick="switchTab('info')" class="card p-4 text-center hover:bg-[#1c1c20] transition space-y-1.5">
+          <div class="w-10 h-10 mx-auto rounded-xl bg-yellow-500/15 text-yellow-400 flex items-center justify-center text-lg">📜</div>
+          <div class="font-bold text-sm" data-i18n="nav_info">Información</div>
+          <div class="text-[11px] text-zinc-400" data-i18n="quick_info_sub">Reglamento</div>
+        </button>
+      </div>
+
+      <!-- NOVEDADES -->
+      <div class="space-y-3">
+        <h2 class="text-sm font-bold tracking-wider uppercase text-zinc-400" data-i18n="news_title">Novedades del Servidor</h2>
+        <div class="card p-4 space-y-1">
+          <span class="text-[10px] font-bold uppercase px-2 py-0.5 rounded bg-blue-500/15 text-blue-400 border border-blue-500/30" data-i18n="news_tag_1">Actualización</span>
+          <h3 class="font-bold text-base pt-1" data-i18n="news_h1">Selector de Idiomas</h3>
+          <p class="text-xs text-zinc-400" data-i18n="news_p1">Soporte completo en toda la app: Español, Inglés, Francés y Portugués.</p>
+        </div>
+        <div class="card p-4 space-y-1">
+          <span class="text-[10px] font-bold uppercase px-2 py-0.5 rounded bg-amber-500/15 text-amber-400 border border-amber-500/30" data-i18n="news_tag_2">Novedad</span>
+          <h3 class="font-bold text-base pt-1" data-i18n="news_h2">¡App Web en funcionamiento!</h3>
+          <p class="text-xs text-zinc-400" data-i18n="news_p2">Más de 2,100 comandos, academia integrada, herramientas web y comunidad en vivo.</p>
+        </div>
+      </div>
+
+      <!-- DONAR -->
+      <div class="card p-6 text-center space-y-3 border-amber-500/30">
+        <div class="w-11 h-11 mx-auto rounded-full bg-amber-500/15 text-amber-400 flex items-center justify-center text-xl">💛</div>
+        <h3 class="font-bold text-lg" data-i18n="donate_title">Apoya el Proyecto</h3>
+        <p class="text-xs sm:text-sm text-zinc-400 max-w-md mx-auto" data-i18n="donate_desc">Lo recaudado será destinado a futuras actualizaciones y mejoras de la App Web.</p>
+        <a href="https://www.paypal.com/paypalme/felipeyt141" target="_blank" rel="noopener" class="inline-flex items-center justify-center gap-2 gold-gradient text-black font-bold text-sm px-8 py-3 rounded-xl hover:opacity-90 transition w-full sm:w-auto" data-i18n="donate_btn">
+          Donar vía PayPal
+        </a>
+      </div>
+
+      <!-- SÍGUENOS -->
+      <div class="space-y-3">
+        <div class="flex items-center justify-between">
+          <h2 class="text-sm font-bold tracking-wider uppercase text-zinc-400" data-i18n="follow_title">Síguenos</h2>
+          <span class="text-[11px] text-zinc-500" data-i18n="follow_sub">Redes oficiales</span>
+        </div>
+        <div class="grid grid-cols-3 gap-3">
+          <a href="https://www.tiktok.com/@urbanbuildersmc" target="_blank" rel="noopener" class="card p-4 text-center hover:bg-[#1c1c20] transition space-y-1.5">
+            <svg class="w-6 h-6 mx-auto text-white" fill="currentColor" viewBox="0 0 24 24"><path d="M19.59 6.69a4.83 4.83 0 0 1-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 0 1-5.2 1.74 2.89 2.89 0 0 1 2.31-4.64 2.93 2.93 0 0 1 .88.13V9.4a6.84 6.84 0 0 0-1-.05A6.33 6.33 0 0 0 5 20.1a6.34 6.34 0 0 0 10.86-4.43v-7a8.16 8.16 0 0 0 4.77 1.52v-3.4a4.85 4.85 0 0 1-1-.1z"/></svg>
+            <div class="font-bold text-xs">TikTok</div>
+            <div class="text-[10px] text-zinc-400 truncate">@urbanbuildersmc</div>
+          </a>
+          <a href="https://x.com/UrbanBuildersMC" target="_blank" rel="noopener" class="card p-4 text-center hover:bg-[#1c1c20] transition space-y-1.5">
+            <svg class="w-6 h-6 mx-auto text-white" fill="currentColor" viewBox="0 0 24 24"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>
+            <div class="font-bold text-xs">X (Twitter)</div>
+            <div class="text-[10px] text-zinc-400 truncate">@UrbanBuildersMC</div>
+          </a>
+          <a href="https://www.youtube.com/@UrbanBuildersMC" target="_blank" rel="noopener" class="card p-4 text-center hover:bg-[#1c1c20] transition space-y-1.5">
+            <svg class="w-6 h-6 mx-auto text-red-500" fill="currentColor" viewBox="0 0 24 24"><path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/></svg>
+            <div class="font-bold text-xs">YouTube</div>
+            <div class="text-[10px] text-zinc-400 truncate">@UrbanBuildersMC</div>
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. COMANDOS (+2,100) -->
+    <section id="tab-commands" class="hidden space-y-4">
+      <div>
+        <h1 class="text-2xl font-extrabold" data-i18n="cmd_title">Guía de Comandos</h1>
+        <p class="text-xs text-zinc-400" data-i18n="cmd_sub">Referencia rápida de comandos para constructores (+2,100 comandos)</p>
+      </div>
+
+      <input id="cmdSearch" oninput="filterCommands()" type="text" data-i18n-placeholder="cmd_search_ph" placeholder="Buscar comando..." class="w-full bg-[#141416] border border-[#242429] rounded-xl px-4 py-3 text-sm outline-none focus:border-amber-400" />
+
+      <div id="cmdCategories" class="flex gap-2 overflow-x-auto no-scrollbar pb-1"></div>
+      <div class="flex items-center justify-between text-xs text-zinc-400">
+        <span id="cmdCount">0 comandos</span>
+        <span id="cmdPageInfo">1 / 1</span>
+      </div>
+
+      <div id="cmdList" class="space-y-2.5"></div>
+
+      <div class="flex items-center justify-center gap-2 pt-2">
+        <button onclick="changeCmdPage(-1)" class="card px-4 py-2 text-xs font-semibold hover:bg-[#1c1c20]" data-i18n="btn_prev">Anterior</button>
+        <button onclick="changeCmdPage(1)" class="card px-4 py-2 text-xs font-semibold hover:bg-[#1c1c20]" data-i18n="btn_next">Siguiente</button>
+      </div>
+    </section>
+
+    <!-- 3. ACADEMIA (LIMPIA Y NATURAL) -->
+    <section id="tab-academy" class="hidden space-y-3">
+      <div class="flex items-center justify-between">
+        <h1 class="text-xl font-extrabold" data-i18n="acad_title">Academia UrbanBuilders</h1>
+        <a href="https://www.urbanbuilder.net/academia" target="_blank" rel="noopener" class="text-xs text-amber-400 hover:underline" data-i18n="open_external">Abrir en pestaña nueva</a>
+      </div>
+      <div class="card overflow-hidden" style="height: 75vh;">
+        <iframe src="https://www.urbanbuilder.net/academia" class="w-full h-full border-0 bg-black" title="Academia UrbanBuilders"></iframe>
+      </div>
+    </section>
+
+    <!-- 4. INFORMACIÓN -->
+    <section id="tab-info" class="hidden space-y-6">
+      <div>
+        <h1 class="text-2xl font-extrabold gold-text" data-i18n="info_title">Normativa y Rangos</h1>
+        <p class="text-xs text-zinc-400" data-i18n="info_sub">Reglamento oficial de UrbanBuilders</p>
+      </div>
+
+      <!-- 3 ACORDEONES DE REGLAS -->
+      <div class="space-y-3" id="rulesContainer"></div>
+
+      <!-- SERVIDORES DE CONSTRUCCIÓN -->
+      <div class="space-y-3">
+        <h2 class="text-sm font-bold tracking-wider uppercase text-zinc-400" data-i18n="servers_title">Servidores de Construcción</h2>
+        <div id="serversList" class="grid gap-3"></div>
+      </div>
+
+      <!-- HERRAMIENTAS WEB (SE ABREN ABAJO SIN OCULTAR EL MENÚ) -->
+      <div class="space-y-3">
+        <h2 class="text-sm font-bold tracking-wider uppercase text-zinc-400" data-i18n="tools_title">Herramientas Web</h2>
+        <div class="grid grid-cols-3 sm:grid-cols-5 gap-3" id="toolsGrid"></div>
+
+        <!-- VISOR INTEGRADO ABAJO -->
+        <div id="inlineToolViewer" class="hidden card overflow-hidden mt-3 border-amber-500/40">
+          <div class="flex items-center justify-between px-4 py-2.5 bg-[#19191d] border-b border-[#242429]">
+            <span id="inlineToolTitle" class="text-xs font-bold text-amber-400"></span>
+            <div class="flex items-center gap-3">
+              <a id="inlineToolExt" href="#" target="_blank" rel="noopener" class="text-[11px] text-zinc-400 hover:text-white" data-i18n="open_external">Abrir en pestaña nueva</a>
+              <button onclick="closeInlineTool()" class="text-xs font-bold text-red-400 hover:text-red-300">✕</button>
+            </div>
+          </div>
+          <iframe id="inlineToolFrame" src="" class="w-full h-[520px] border-0 bg-white"></iframe>
+        </div>
+      </div>
+
+      <!-- CONTACTO Y DISCORD OFICIAL -->
+      <div class="card p-5 space-y-3">
+        <h3 class="font-bold text-base" data-i18n="contact_title">Contacto y Soporte</h3>
+        <div class="grid sm:grid-cols-2 gap-3">
+          <a href="https://discord.com/invite/kWhUjZK3an" target="_blank" rel="noopener" class="flex items-center justify-between p-4 rounded-xl bg-indigo-500/15 border border-indigo-500/30 hover:bg-indigo-500/25 transition">
+            <div>
+              <div class="font-bold text-sm text-indigo-300">Discord de UrbanBuilders</div>
+              <div class="text-xs text-zinc-400" data-i18n="contact_discord_sub">Únete a la comunidad</div>
+            </div>
+            <span class="text-indigo-300">→</span>
+          </a>
+          <button onclick="switchTab('support')" class="flex items-center justify-between p-4 rounded-xl bg-amber-500/15 border border-amber-500/30 hover:bg-amber-500/25 transition text-left">
+            <div>
+              <div class="font-bold text-sm text-amber-300" data-i18n="contact_app_title">Soporte en la App</div>
+              <div class="text-xs text-zinc-400" data-i18n="contact_app_sub">Abre un ticket desde Soporte</div>
+            </div>
+            <span class="text-amber-300">→</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. COMUNIDAD -->
+    <section id="tab-community" class="hidden space-y-5">
+      <div>
+        <h1 class="text-2xl font-extrabold" data-i18n="comm_title">Galería de Construcciones</h1>
+        <p class="text-xs text-zinc-400" data-i18n="comm_sub">Comparte tus mejores obras con la comunidad</p>
+      </div>
+
+      <div id="commAuthNotice" class="card p-4 text-center text-xs text-zinc-400" data-i18n="comm_login_req">
+        Inicia sesión con tu cuenta de Minecraft para solicitar subir tus construcciones.
+      </div>
+
+      <form id="commSubmitForm" onsubmit="submitBuild(event)" class="hidden card p-4 space-y-3">
+        <div class="font-bold text-sm gold-text" data-i18n="comm_form_title">Solicitar subida de Build</div>
+        <input id="buildNameInput" type="text" required data-i18n-placeholder="comm_name_ph" placeholder="Nombre de la construcción" class="w-full bg-[#0f0f12] border border-[#242429] rounded-lg px-3 py-2 text-sm outline-none focus:border-amber-400" />
+        <input id="buildPhotoInput" type="url" required data-i18n-placeholder="comm_url_ph" placeholder="Link de la imagen (https://...)" class="w-full bg-[#0f0f12] border border-[#242429] rounded-lg px-3 py-2 text-sm outline-none focus:border-amber-400" />
+        <button type="submit" class="gold-gradient text-black font-bold text-xs px-5 py-2.5 rounded-lg" data-i18n="comm_submit_btn">Enviar solicitud</button>
+      </form>
+
+      <div id="buildsGallery" class="grid sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+    </section>
+
+    <!-- 6. SOPORTE (CHAT EN VIVO Y TICKETS) -->
+    <section id="tab-support" class="hidden space-y-4">
+      <div>
+        <h1 class="text-2xl font-extrabold gold-text" data-i18n="sup_title">Soporte</h1>
+        <p class="text-xs text-zinc-400" data-i18n="sup_sub">Chat en vivo y tickets de soporte</p>
+      </div>
+
+      <div class="grid grid-cols-2 gap-2 p-1 bg-[#141416] rounded-xl border border-[#242429]">
+        <button id="subTabChatBtn" onclick="switchSupportSub('chat')" class="py-2 rounded-lg text-xs font-bold bg-[#242429] text-amber-400" data-i18n="sup_chat_tab">Chat en Vivo</button>
+        <button id="subTabTicketsBtn" onclick="switchSupportSub('tickets')" class="py-2 rounded-lg text-xs font-bold text-zinc-400" data-i18n="sup_tickets_tab">Mis Tickets</button>
+      </div>
+
+      <!-- CHAT EN VIVO -->
+      <div id="supportChatPane" class="card p-4 space-y-3">
+        <div class="flex items-center justify-between border-b border-[#242429] pb-2">
+          <div class="font-bold text-sm" data-i18n="chat_header">Chat de la Comunidad</div>
+          <span class="text-[11px] text-emerald-400">● En vivo</span>
+        </div>
+        <div id="chatMessages" class="space-y-3 max-h-80 overflow-y-auto pr-1"></div>
+        <form onsubmit="sendChatMessage(event)" class="flex gap-2 pt-2 border-t border-[#242429]">
+          <input id="chatInput" type="text" data-i18n-placeholder="chat_ph" placeholder="Escribe un mensaje..." class="flex-1 bg-[#0f0f12] border border-[#242429] rounded-lg px-3 py-2 text-sm outline-none focus:border-amber-400" />
+          <button type="submit" class="gold-gradient text-black font-bold text-xs px-4 py-2 rounded-lg" data-i18n="btn_send">Enviar</button>
+        </form>
+      </div>
+
+      <!-- TICKETS -->
+      <div id="supportTicketsPane" class="hidden space-y-4">
+        <form onsubmit="submitTicket(event)" class="card p-4 space-y-3">
+          <div class="font-bold text-sm" data-i18n="ticket_new">Abrir nuevo ticket</div>
+          <input id="ticketSubject" type="text" required data-i18n-placeholder="ticket_sub_ph" placeholder="Asunto del problema" class="w-full bg-[#0f0f12] border border-[#242429] rounded-lg px-3 py-2 text-sm outline-none focus:border-amber-400" />
+          <textarea id="ticketDesc" rows="3" required data-i18n-placeholder="ticket_desc_ph" placeholder="Describe tu problema..." class="w-full bg-[#0f0f12] border border-[#242429] rounded-lg px-3 py-2 text-sm outline-none focus:border-amber-400"></textarea>
+          <button type="submit" class="gold-gradient text-black font-bold text-xs px-5 py-2.5 rounded-lg" data-i18n="ticket_send_btn">Crear Ticket</button>
+        </form>
+        <div id="ticketsList" class="space-y-2.5"></div>
+      </div>
+    </section>
+
+    <!-- 7. LOGIN / ADMIN PANEL -->
+    <section id="tab-auth" class="hidden space-y-5">
+      <div class="max-w-md mx-auto card p-6 space-y-5">
+        <div class="text-center space-y-2">
+          <img src="logo.png" alt="UrbanBuilders Logo" class="w-16 h-16 mx-auto object-contain" />
+          <h2 class="text-xl font-extrabold gold-text">UrbanBuilders</h2>
+          <p class="text-xs text-zinc-400" data-i18n="login_sub">Academia de Construcción</p>
+        </div>
+
+        <div class="grid grid-cols-2 gap-2 p-1 bg-[#0f0f12] rounded-xl border border-[#242429]">
+          <button id="loginTabMc" onclick="switchAuthSub('mc')" class="py-2 rounded-lg text-xs font-bold bg-[#1f1f24] text-amber-400" data-i18n="login_mc_tab">Jugador Minecraft</button>
+          <button id="loginTabAdmin" onclick="switchAuthSub('admin')" class="py-2 rounded-lg text-xs font-bold text-zinc-400" data-i18n="login_admin_tab">Administrador</button>
+        </div>
+
+        <!-- LOGIN MINECRAFT -->
+        <div id="authMcPane" class="space-y-4">
+          <div class="flex items-center gap-3 p-3 rounded-xl bg-[#0f0f12] border border-[#242429]">
+            <img id="mcHeadPreview" src="https://mc-heads.net/avatar/Steve/48" alt="Skin" class="w-12 h-12 rounded-lg border border-amber-500/30" />
+            <div class="text-xs">
+              <div id="mcNamePreview" class="font-bold text-zinc-200">Steve</div>
+              <div class="text-zinc-500" data-i18n="login_java_hint">Minecraft Java Edition</div>
+            </div>
+          </div>
+          <input id="mcNickInput" type="text" oninput="previewMcSkin(this.value)" placeholder="TuNick" class="w-full bg-[#0f0f12] border border-[#242429] rounded-xl px-4 py-3 text-sm outline-none focus:border-amber-400" />
+          <button onclick="loginMinecraft()" class="w-full gold-gradient text-black font-bold text-sm py-3 rounded-xl hover:opacity-90 transition" data-i18n="login_enter_btn">Entrar a la Academia</button>
+        </div>
+
+        <!-- LOGIN ADMIN (GOOGLE) -->
+        <div id="authAdminPane" class="hidden space-y-4 text-center">
+          <p class="text-xs text-zinc-400" data-i18n="admin_only_note">Acceso exclusivo mediante Google. Los permisos se verifican de forma segura.</p>
+          <button onclick="loginAdminGoogle()" class="w-full bg-white text-black font-bold text-sm py-3 rounded-xl hover:bg-zinc-200 transition" data-i18n="admin_google_btn">Continuar con Google</button>
+          <p id="adminAuthMsg" class="text-xs text-red-400"></p>
+        </div>
+      </div>
+
+      <!-- PANEL ADMINISTRATIVO -->
+      <div id="adminDashboard" class="hidden space-y-4">
+        <div class="card p-4 space-y-3">
+          <div class="flex items-center justify-between gap-2">
+            <div class="flex items-center gap-3"><div class="w-10 h-10 rounded-xl bg-amber-500/15 text-amber-400 flex items-center justify-center">🛡️</div><div><h3 class="font-extrabold text-lg gold-text">Panel de Admin</h3><p id="adminIdentity" class="text-xs text-zinc-400">UrbanBuilders</p></div></div>
+            <button onclick="logoutAdmin()" class="text-xs px-3 py-2 rounded-lg bg-red-500/15 text-red-400 border border-red-500/30">Salir</button>
+          </div>
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+            <div class="metric"><div class="text-[10px] text-zinc-400">Construcciones</div><div id="metricBuilds" class="text-2xl font-extrabold text-amber-400">0</div></div>
+            <div class="metric"><div class="text-[10px] text-zinc-400">Pendientes</div><div id="metricPending" class="text-2xl font-extrabold text-amber-400">0</div></div>
+            <div class="metric"><div class="text-[10px] text-zinc-400">Servidores</div><div id="metricServers" class="text-2xl font-extrabold text-amber-400">0</div></div>
+            <div class="metric"><div class="text-[10px] text-zinc-400">Herramientas</div><div id="metricTools" class="text-2xl font-extrabold text-amber-400">0</div></div>
+          </div>
+          <div id="backendNotice" class="rounded-lg border border-amber-500/30 bg-amber-500/10 p-3 text-xs text-amber-200">Modo local: los cambios solo se guardan en este navegador. Configura Supabase para compartir datos y habilitar administración segura.</div>
+        </div>
+        <div class="flex gap-2 overflow-x-auto no-scrollbar pb-1">
+          <button class="admin-tab active" data-admin-tab="gallery" onclick="switchAdminTab('gallery')">▧ Galería</button>
+          <button class="admin-tab" data-admin-tab="servers" onclick="switchAdminTab('servers')">▣ Servidores</button>
+          <button class="admin-tab" data-admin-tab="tools" onclick="switchAdminTab('tools')">⚒ Herramientas</button>
+          <button class="admin-tab" data-admin-tab="players" onclick="switchAdminTab('players')">♙ Jugadores</button>
+          <button class="admin-tab" data-admin-tab="stats" onclick="switchAdminTab('stats')">▥ Estadísticas</button>
+          <button class="admin-tab" data-admin-tab="news" onclick="switchAdminTab('news')">◉ Anuncios</button>
+        </div>
+        <section id="admin-gallery" class="admin-panel active card p-4 space-y-3">
+          <div class="flex gap-2"><button id="queuePendingBtn" onclick="showBuildQueue('pending')" class="admin-tab active">Pendiente <span id="pendingCount">0</span></button><button id="queueApprovedBtn" onclick="showBuildQueue('approved')" class="admin-tab">Aprobado <span id="approvedCount">0</span></button></div>
+          <div id="adminBuildsQueue" class="space-y-3"></div>
+        </section>
+        <section id="admin-servers" class="admin-panel card p-4 space-y-3">
+          <h4 class="font-bold">Añadir servidor</h4>
+          <form onsubmit="addServer(event)" class="space-y-2"><input id="srvName" required placeholder="Nombre del servidor" class="w-full bg-[#0f0f12] border border-[#292929] rounded-lg px-3 py-3 text-sm"/><input id="srvIp" required placeholder="IP / Dirección" class="w-full bg-[#0f0f12] border border-[#292929] rounded-lg px-3 py-3 text-sm"/><input id="srvImg" type="url" placeholder="URL de imagen (opcional)" class="w-full bg-[#0f0f12] border border-[#292929] rounded-lg px-3 py-3 text-sm"/><input id="srvDiscord" type="url" placeholder="Discord (opcional)" class="w-full bg-[#0f0f12] border border-[#292929] rounded-lg px-3 py-3 text-sm"/><button class="gold-gradient text-black font-bold rounded-lg px-4 py-3 w-full">Guardar servidor</button></form>
+          <div id="adminServersList" class="space-y-2"></div>
+        </section>
+        <section id="admin-tools" class="admin-panel card p-4 space-y-3">
+          <h4 class="font-bold">Añadir herramienta</h4>
+          <form onsubmit="addWebTool(event)" class="space-y-2"><input id="toolName" required placeholder="Nombre de la herramienta" class="w-full bg-[#0f0f12] border border-[#292929] rounded-lg px-3 py-3 text-sm"/><input id="toolUrl" type="url" required placeholder="https:// enlace" class="w-full bg-[#0f0f12] border border-[#292929] rounded-lg px-3 py-3 text-sm"/><input id="toolIcon" type="url" placeholder="URL del icono (opcional)" class="w-full bg-[#0f0f12] border border-[#292929] rounded-lg px-3 py-3 text-sm"/><button class="gold-gradient text-black font-bold rounded-lg px-4 py-3 w-full">Añadir herramienta</button></form>
+          <div id="adminToolsList" class="space-y-2"></div>
+        </section>
+        <section id="admin-players" class="admin-panel card p-4 space-y-3"><h4 class="font-bold">Jugadores registrados en este dispositivo / plataforma</h4><input id="playerSearch" oninput="renderAdminPlayers()" placeholder="Buscar nickname..." class="w-full bg-[#0f0f12] border border-[#292929] rounded-lg px-3 py-3 text-sm"/><div id="adminPlayersList" class="space-y-2"></div></section>
+        <section id="admin-stats" class="admin-panel card p-4 space-y-3"><h4 class="font-bold">Actividad de UrbanBuilders</h4><div class="grid grid-cols-2 gap-2"><div class="metric"><div class="text-xs text-zinc-400">Visitas registradas</div><div id="statVisits" class="text-2xl font-bold text-amber-400">0</div></div><div class="metric"><div class="text-xs text-zinc-400">Jugadores únicos</div><div id="statPlayers" class="text-2xl font-bold text-amber-400">0</div></div></div><div class="text-xs text-zinc-400">Visitas por día (datos locales hasta conectar la base de datos)</div><div id="visitsChart" class="space-y-2"></div><div class="text-xs text-zinc-500">Las estadísticas globales y en tiempo real requieren Supabase y registrar los eventos desde todos los dispositivos.</div></section>
+        <section id="admin-news" class="admin-panel card p-4 space-y-3"><h4 class="font-bold">Crear anuncio</h4><form onsubmit="addAnnouncement(event)" class="space-y-2"><input id="newsTitle" required placeholder="Título del anuncio" class="w-full bg-[#0f0f12] border border-[#292929] rounded-lg px-3 py-3 text-sm"/><select id="newsTag" class="w-full bg-[#0f0f12] border border-[#292929] rounded-lg px-3 py-3 text-sm"><option>Actualización</option><option>Novedad</option><option>Evento</option></select><textarea id="newsBody" required placeholder="Descripción" class="w-full bg-[#0f0f12] border border-[#292929] rounded-lg px-3 py-3 text-sm"></textarea><button class="gold-gradient text-black font-bold rounded-lg px-4 py-3 w-full">Publicar anuncio</button></form><div id="adminAnnouncements" class="space-y-2"></div></section>
+        <section class="card p-4 space-y-2"><h4 class="font-bold">Tickets de soporte</h4><div id="adminTicketsList" class="space-y-2 max-h-72 overflow-y-auto text-xs"></div></section>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- NAVEGACIÓN INFERIOR -->
+  <nav class="fixed bottom-0 left-0 right-0 z-40 bg-[#0b0b0c]/95 backdrop-blur border-t border-[#242429]">
+    <div class="max-w-5xl mx-auto grid grid-cols-6 py-2">
+      <button onclick="switchTab('home')" id="nav-home" class="flex flex-col items-center gap-0.5 text-amber-400">
+        <span class="text-base">🏠</span>
+        <span class="text-[10px] font-semibold mobile-nav-label" data-i18n="nav_home">Inicio</span>
+      </button>
+      <button onclick="switchTab('commands')" id="nav-commands" class="flex flex-col items-center gap-0.5 text-zinc-400">
+        <span class="text-base font-mono font-bold">&gt;_</span>
+        <span class="text-[10px] font-semibold mobile-nav-label" data-i18n="nav_commands">Comandos</span>
+      </button>
+      <button onclick="switchTab('academy')" id="nav-academy" class="flex flex-col items-center gap-0.5 text-zinc-400">
+        <span class="text-base">🎓</span>
+        <span class="text-[10px] font-semibold mobile-nav-label" data-i18n="nav_academy">Academia</span>
+      </button>
+      <button onclick="switchTab('info')" id="nav-info" class="flex flex-col items-center gap-0.5 text-zinc-400">
+        <span class="text-base">📜</span>
+        <span class="text-[10px] font-semibold mobile-nav-label" data-i18n="nav_info">Información</span>
+      </button>
+      <button onclick="switchTab('community')" id="nav-community" class="flex flex-col items-center gap-0.5 text-zinc-400">
+        <span class="text-base">🖼️</span>
+        <span class="text-[10px] font-semibold mobile-nav-label" data-i18n="nav_community">Comunidad</span>
+      </button>
+      <button onclick="switchTab('support')" id="nav-support" class="flex flex-col items-center gap-0.5 text-zinc-400">
+        <span class="text-base">💬</span>
+        <span class="text-[10px] font-semibold mobile-nav-label" data-i18n="nav_support">Soporte</span>
+      </button>
+    </div>
+  </nav>
+
+  <div id="imageLightbox" onclick="closeImageLightbox()"><button aria-label="Cerrar" class="absolute top-5 right-5 text-white text-3xl" onclick="closeImageLightbox()">×</button><img id="lightboxImage" src="" alt="Construcción ampliada" onclick="event.stopPropagation()"/><div id="lightboxCaption" class="absolute bottom-5 left-4 right-4 text-center text-sm text-white"></div></div>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script>
+    // CONFIGURA ESTOS DOS VALORES CON LOS DATOS PUBLICOS DE TU PROYECTO SUPABASE.
+    // Nunca coloques aquí la service_role key.
+    const SUPABASE_URL = "https://yhbwrjfyvkfewnkqbbuh.supabase.co";
+    const SUPABASE_ANON_KEY = "sb_publishable_3tCp-dK4-4C3CtGRlZhUhQ_0QSRWA0z";
+    const supabaseClient = (SUPABASE_URL && SUPABASE_ANON_KEY && window.supabase) ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY) : null;
+    let currentLang = "es";
+    let currentUser = localStorage.getItem("ub_mc_user") || "";
+    let isAdmin = false;
+    let activeCategory = "all";
+    let cmdPage = 1;
+    const CMD_PER_PAGE = 25;
+
+    // TRADUCCIONES COMPLETAS
+    const i18n = {
+      es: {
+        header_sub: "Academia", btn_login: "Entrar",
+        hero_badge: "ACADEMIA",
+        hero_desc: "Aprende a construir como un profesional en Minecraft con guías, comandos y herramientas.",
+        hero_cta: "Iniciar con Minecraft",
+        nav_home: "Inicio", nav_commands: "Comandos", nav_academy: "Academia",
+        nav_info: "Información", nav_community: "Comunidad", nav_support: "Soporte",
+        quick_cmd_sub: "Guía técnica", quick_acad_sub: "Tutoriales", quick_info_sub: "Reglamento",
+        news_title: "Novedades del Servidor",
+        news_tag_1: "Actualización", news_h1: "Selector de Idiomas",
+        news_p1: "Soporte completo en toda la app: Español, Inglés, Francés y Portugués.",
+        news_tag_2: "Novedad", news_h2: "¡App Web en funcionamiento!",
+        news_p2: "Más de 2,100 comandos, academia integrada, herramientas web y comunidad en vivo.",
+        donate_title: "Apoya el Proyecto",
+        donate_desc: "Lo recaudado será destinado a futuras actualizaciones y mejoras de la App Web.",
+        donate_btn: "Donar vía PayPal",
+        follow_title: "Síguenos", follow_sub: "Redes oficiales",
+        cmd_title: "Guía de Comandos",
+        cmd_sub: "Referencia rápida de comandos para constructores (+2,100 comandos)",
+        cmd_search_ph: "Buscar comando...",
+        btn_prev: "Anterior", btn_next: "Siguiente",
+        syntax_label: "Sintaxis:",
+        lvl_basic: "BÁSICO", lvl_adv: "AVANZADO",
+        cat_all: "Todos", cat_we: "WorldEdit", cat_axiom: "Axiom", cat_ez: "EzEdit",
+        cat_voxel: "VoxelSniper", cat_mc: "Minecraft Básico", cat_pal: "Colores y Paletas",
+        acad_title: "Academia UrbanBuilders", open_external: "Abrir en pestaña nueva",
+        info_title: "Normativa y Rangos", info_sub: "Reglamento oficial de UrbanBuilders",
+        servers_title: "Servidores de Construcción", tools_title: "Herramientas Web",
+        contact_title: "Contacto y Soporte", contact_discord_sub: "Únete a la comunidad",
+        contact_app_title: "Soporte en la App", contact_app_sub: "Abre un ticket desde Soporte",
+        comm_title: "Galería de Construcciones", comm_sub: "Comparte tus mejores obras con la comunidad",
+        comm_login_req: "Inicia sesión con tu cuenta de Minecraft para solicitar subir tus construcciones.",
+        comm_form_title: "Solicitar subida de Build",
+        comm_name_ph: "Nombre de la construcción", comm_url_ph: "Link de la imagen (https://...)",
+        comm_submit_btn: "Enviar solicitud",
+        sup_title: "Soporte", sup_sub: "Chat en vivo y tickets de soporte",
+        sup_chat_tab: "Chat en Vivo", sup_tickets_tab: "Mis Tickets",
+        chat_header: "Chat de la Comunidad", chat_ph: "Escribe un mensaje...", btn_send: "Enviar",
+        ticket_new: "Abrir nuevo ticket", ticket_sub_ph: "Asunto del problema",
+        ticket_desc_ph: "Describe tu problema...", ticket_send_btn: "Crear Ticket",
+        login_sub: "Academia de Construcción", login_mc_tab: "Jugador Minecraft",
+        login_admin_tab: "Administrador", login_java_hint: "Minecraft Java Edition",
+        login_enter_btn: "Entrar a la Academia",
+        admin_only_note: "Acceso exclusivo mediante Google. Los permisos se verifican de forma segura.",
+        admin_google_btn: "Continuar con Google",
+        copied: "¡Copiado!"
+      },
+      en: {
+        header_sub: "Academy", btn_login: "Sign in",
+        hero_badge: "ACADEMY",
+        hero_desc: "Learn to build like a pro in Minecraft with guides, commands and tools.",
+        hero_cta: "Sign in with Minecraft",
+        nav_home: "Home", nav_commands: "Commands", nav_academy: "Academy",
+        nav_info: "Info", nav_community: "Community", nav_support: "Support",
+        quick_cmd_sub: "Tech guide", quick_acad_sub: "Tutorials", quick_info_sub: "Rules",
+        news_title: "Server News",
+        news_tag_1: "Update", news_h1: "Language Selector",
+        news_p1: "Full app translation support: Spanish, English, French, and Portuguese.",
+        news_tag_2: "New", news_h2: "Web App is Live!",
+        news_p2: "Over 2,100 commands, integrated academy, web tools and live community.",
+        donate_title: "Support the Project",
+        donate_desc: "All donations go toward future updates and improvements for the Web App.",
+        donate_btn: "Donate via PayPal",
+        follow_title: "Follow Us", follow_sub: "Official channels",
+        cmd_title: "Command Guide",
+        cmd_sub: "Quick command reference for builders (2,100+ commands)",
+        cmd_search_ph: "Search command...",
+        btn_prev: "Previous", btn_next: "Next",
+        syntax_label: "Syntax:",
+        lvl_basic: "BASIC", lvl_adv: "ADVANCED",
+        cat_all: "All", cat_we: "WorldEdit", cat_axiom: "Axiom", cat_ez: "EzEdit",
+        cat_voxel: "VoxelSniper", cat_mc: "Basic Minecraft", cat_pal: "Colors & Palettes",
+        acad_title: "UrbanBuilders Academy", open_external: "Open in new tab",
+        info_title: "Rules & Ranks", info_sub: "Official UrbanBuilders regulations",
+        servers_title: "Build Servers", tools_title: "Web Tools",
+        contact_title: "Contact & Support", contact_discord_sub: "Join the community",
+        contact_app_title: "In-App Support", contact_app_sub: "Open a ticket from Support",
+        comm_title: "Build Gallery", comm_sub: "Share your best creations with the community",
+        comm_login_req: "Sign in with your Minecraft account to request uploading your builds.",
+        comm_form_title: "Request Build Upload",
+        comm_name_ph: "Build name", comm_url_ph: "Image URL (https://...)",
+        comm_submit_btn: "Submit request",
+        sup_title: "Support", sup_sub: "Live chat and support tickets",
+        sup_chat_tab: "Live Chat", sup_tickets_tab: "My Tickets",
+        chat_header: "Community Chat", chat_ph: "Write a message...", btn_send: "Send",
+        ticket_new: "Open new ticket", ticket_sub_ph: "Issue subject",
+        ticket_desc_ph: "Describe your issue...", ticket_send_btn: "Create Ticket",
+        login_sub: "Building Academy", login_mc_tab: "Minecraft Player",
+        login_admin_tab: "Administrator", login_java_hint: "Minecraft Java Edition",
+        login_enter_btn: "Enter Academy",
+        admin_only_note: "Exclusive access with authorized Google account.",
+        admin_google_btn: "Continue with Google",
+        copied: "Copied!"
+      },
+      fr: {
+        header_sub: "Académie", btn_login: "Connexion",
+        hero_badge: "ACADÉMIE",
+        hero_desc: "Apprenez à construire comme un pro dans Minecraft avec guides, commandes et outils.",
+        hero_cta: "Connexion Minecraft",
+        nav_home: "Accueil", nav_commands: "Commandes", nav_academy: "Académie",
+        nav_info: "Infos", nav_community: "Communauté", nav_support: "Support",
+        quick_cmd_sub: "Guide technique", quick_acad_sub: "Tutoriels", quick_info_sub: "Règlement",
+        news_title: "Actualités du Serveur",
+        news_tag_1: "Mise à jour", news_h1: "Sélecteur de Langue",
+        news_p1: "Traduction complète : Espagnol, Anglais, Français et Portugais.",
+        news_tag_2: "Nouveau", news_h2: "App Web en ligne !",
+        news_p2: "Plus de 2 100 commandes, académie intégrée, outils web et communauté.",
+        donate_title: "Soutenir le Projet",
+        donate_desc: "Les dons servent aux futures mises à jour et améliorations de l'App Web.",
+        donate_btn: "Faire un don PayPal",
+        follow_title: "Suivez-nous", follow_sub: "Réseaux officiels",
+        cmd_title: "Guide des Commandes",
+        cmd_sub: "Référence rapide pour constructeurs (+2 100 commandes)",
+        cmd_search_ph: "Rechercher une commande...",
+        btn_prev: "Précédent", btn_next: "Suivant",
+        syntax_label: "Syntaxe :",
+        lvl_basic: "BASIQUE", lvl_adv: "AVANCÉ",
+        cat_all: "Tous", cat_we: "WorldEdit", cat_axiom: "Axiom", cat_ez: "EzEdit",
+        cat_voxel: "VoxelSniper", cat_mc: "Minecraft Basique", cat_pal: "Couleurs et Palettes",
+        acad_title: "Académie UrbanBuilders", open_external: "Ouvrir dans un nouvel onglet",
+        info_title: "Règles et Grades", info_sub: "Règlement officiel d'UrbanBuilders",
+        servers_title: "Serveurs de Build", tools_title: "Outils Web",
+        contact_title: "Contact et Support", contact_discord_sub: "Rejoindre la communauté",
+        contact_app_title: "Support dans l'App", contact_app_sub: "Ouvrez un ticket depuis Support",
+        comm_title: "Galerie de Builds", comm_sub: "Partagez vos meilleures œuvres",
+        comm_login_req: "Connectez-vous avec Minecraft pour envoyer vos constructions.",
+        comm_form_title: "Demander l'ajout d'un Build",
+        comm_name_ph: "Nom de la construction", comm_url_ph: "Lien de l'image (https://...)",
+        comm_submit_btn: "Envoyer la demande",
+        sup_title: "Support", sup_sub: "Chat en direct et tickets",
+        sup_chat_tab: "Chat en Direct", sup_tickets_tab: "Mes Tickets",
+        chat_header: "Chat Communautaire", chat_ph: "Écrire un message...", btn_send: "Envoyer",
+        ticket_new: "Ouvrir un ticket", ticket_sub_ph: "Sujet du problème",
+        ticket_desc_ph: "Décrivez votre problème...", ticket_send_btn: "Créer le Ticket",
+        login_sub: "Académie de Construction", login_mc_tab: "Joueur Minecraft",
+        login_admin_tab: "Administrateur", login_java_hint: "Minecraft Java Edition",
+        login_enter_btn: "Entrer dans l'Académie",
+        admin_only_note: "Accès exclusif avec compte Google autorisé.",
+        admin_google_btn: "Continuer avec Google",
+        copied: "Copié !"
+      },
+      pt: {
+        header_sub: "Academia", btn_login: "Entrar",
+        hero_badge: "ACADEMIA",
+        hero_desc: "Aprenda a construir como um profissional no Minecraft com guias, comandos e ferramentas.",
+        hero_cta: "Entrar com Minecraft",
+        nav_home: "Início", nav_commands: "Comandos", nav_academy: "Academia",
+        nav_info: "Informações", nav_community: "Comunidade", nav_support: "Suporte",
+        quick_cmd_sub: "Guia técnico", quick_acad_sub: "Tutoriais", quick_info_sub: "Regras",
+        news_title: "Novidades do Servidor",
+        news_tag_1: "Atualização", news_h1: "Seletor de Idiomas",
+        news_p1: "Suporte completo: Espanhol, Inglês, Francês e Português.",
+        news_tag_2: "Novidade", news_h2: "App Web no ar!",
+        news_p2: "Mais de 2.100 comandos, academia integrada, ferramentas web e comunidade.",
+        donate_title: "Apoie o Projeto",
+        donate_desc: "As doações serão destinadas a futuras atualizações e melhorias.",
+        donate_btn: "Doar via PayPal",
+        follow_title: "Siga-nos", follow_sub: "Redes oficiais",
+        cmd_title: "Guia de Comandos",
+        cmd_sub: "Referência rápida para construtores (+2.100 comandos)",
+        cmd_search_ph: "Buscar comando...",
+        btn_prev: "Anterior", btn_next: "Próximo",
+        syntax_label: "Sintaxe:",
+        lvl_basic: "BÁSICO", lvl_adv: "AVANÇADO",
+        cat_all: "Todos", cat_we: "WorldEdit", cat_axiom: "Axiom", cat_ez: "EzEdit",
+        cat_voxel: "VoxelSniper", cat_mc: "Minecraft Básico", cat_pal: "Cores e Paletas",
+        acad_title: "Academia UrbanBuilders", open_external: "Abrir em nova aba",
+        info_title: "Regras e Cargos", info_sub: "Regulamento oficial do UrbanBuilders",
+        servers_title: "Servidores de Build", tools_title: "Ferramentas Web",
+        contact_title: "Contato e Suporte", contact_discord_sub: "Entre na comunidade",
+        contact_app_title: "Suporte no App", contact_app_sub: "Abra um ticket em Suporte",
+        comm_title: "Galeria de Construções", comm_sub: "Compartilhe suas melhores obras",
+        comm_login_req: "Faça login com sua conta Minecraft para enviar builds.",
+        comm_form_title: "Solicitar envio de Build",
+        comm_name_ph: "Nome da construção", comm_url_ph: "Link da imagem (https://...)",
+        comm_submit_btn: "Enviar solicitação",
+        sup_title: "Suporte", sup_sub: "Chat ao vivo e tickets",
+        sup_chat_tab: "Chat ao Vivo", sup_tickets_tab: "Meus Tickets",
+        chat_header: "Chat da Comunidade", chat_ph: "Escreva uma mensagem...", btn_send: "Enviar",
+        ticket_new: "Abrir novo ticket", ticket_sub_ph: "Assunto do problema",
+        ticket_desc_ph: "Descreva seu problema...", ticket_send_btn: "Criar Ticket",
+        login_sub: "Academia de Construção", login_mc_tab: "Jogador Minecraft",
+        login_admin_tab: "Administrador", login_java_hint: "Minecraft Java Edition",
+        login_enter_btn: "Entrar na Academia",
+        admin_only_note: "Acesso exclusivo com conta Google autorizada.",
+        admin_google_btn: "Continuar com Google",
+        copied: "Copiado!"
+      }
+    };
+
+    // REGLAS EXACTAS
+    const rulesData = [
+      {
+        title: { es: "Reglas Generales del Servidor", en: "General Server Rules", fr: "Règles Générales du Serveur", pt: "Regras Gerais do Servidor" },
+        items: {
+          es: [
+            "1. Respeta a todos los miembros de la comunidad en todo momento.",
+            "2. Prohibido el uso de hacks, mods no autorizados o exploits.",
+            "3. No griefear ni modificar construcciones ajenas sin permiso.",
+            "4. Mantén el chat limpio y profesional.",
+            "5. Sigue las instrucciones del staff en todo momento.",
+            "6. Las cuentas son personales e intransferibles."
+          ],
+          en: [
+            "1. Respect all community members at all times.",
+            "2. Hacks, unauthorized mods, and exploits are strictly prohibited.",
+            "3. Do not grief or modify others' builds without permission.",
+            "4. Keep the chat clean and professional.",
+            "5. Follow staff instructions at all times.",
+            "6. Accounts are personal and non-transferable."
+          ],
+          fr: [
+            "1. Respectez tous les membres de la communauté en tout temps.",
+            "2. L'utilisation de hacks, mods non autorisés ou exploits est interdite.",
+            "3. Ne griefez pas et ne modifiez pas les constructions d'autrui sans permission.",
+            "4. Gardez le chat propre et professionnel.",
+            "5. Suivez les instructions du staff en tout temps.",
+            "6. Les comptes sont personnels et non transférables."
+          ],
+          pt: [
+            "1. Respeite todos os membros da comunidade em todos os momentos.",
+            "2. É proibido o uso de hacks, mods não autorizados ou exploits.",
+            "3. Não faça grief nem modifique construções alheias sem permissão.",
+            "4. Mantenha o chat limpo e profissional.",
+            "5. Siga as instruções da staff em todos os momentos.",
+            "6. As contas são pessoais e intransferíveis."
+          ]
+        }
+      },
+      {
+        title: { es: "Normas de Construcción", en: "Building Guidelines", fr: "Normes de Construction", pt: "Normas de Construção" },
+        items: {
+          es: [
+            "1. Construye únicamente en las parcelas asignadas o zonas permitidas.",
+            "2. Mantén una distancia mínima de 50 bloques entre construcciones.",
+            "3. Usa paletas de bloques coherentes y evita el \"block spam\".",
+            "4. No dejes construcciones abandonadas o a medias.",
+            "5. Señaliza tus obras con carteles indicando tu nombre.",
+            "6. Respeta el estilo temático del área donde construyes."
+          ],
+          en: [
+            "1. Build only in assigned plots or permitted zones.",
+            "2. Keep a minimum distance of 50 blocks between builds.",
+            "3. Use coherent block palettes and avoid block spam.",
+            "4. Do not leave abandoned or half-finished builds.",
+            "5. Mark your works with signs indicating your name.",
+            "6. Respect the thematic style of the area where you build."
+          ],
+          fr: [
+            "1. Construisez uniquement sur les parcelles assignées ou zones autorisées.",
+            "2. Gardez une distance minimale de 50 blocs entre les constructions.",
+            "3. Utilisez des palettes cohérentes et évitez le \"block spam\".",
+            "4. Ne laissez pas de constructions abandonnées ou inachevées.",
+            "5. Signalez vos œuvres avec des panneaux indiquant votre nom.",
+            "6. Respectez le style thématique de la zone."
+          ],
+          pt: [
+            "1. Construa apenas nos lotes designados ou zonas permitidas.",
+            "2. Mantenha uma distância mínima de 50 blocos entre construções.",
+            "3. Use paletas de blocos coerentes e evite \"block spam\".",
+            "4. Não deixe construções abandonadas ou inacabadas.",
+            "5. Sinalize suas obras com placas indicando seu nome.",
+            "6. Respeite o estilo temático da área."
+          ]
+        }
+      },
+      {
+        title: { es: "Uso de Herramientas (WorldEdit/Axiom)", en: "Tool Usage (WorldEdit/Axiom)", fr: "Utilisation des Outils (WorldEdit/Axiom)", pt: "Uso de Ferramentas (WorldEdit/Axiom)" },
+        items: {
+          es: [
+            "1. Usa WorldEdit con responsabilidad — operaciones masivas pueden causar lag.",
+            "2. No excedas selecciones de más de 500,000 bloques.",
+            "3. Deshaz errores inmediatamente con //undo.",
+            "4. No uses herramientas en parcelas ajenas.",
+            "5. Axiom solo está disponible para constructores intermedios y superiores.",
+            "6. Reporta cualquier bug o glitch al staff."
+          ],
+          en: [
+            "1. Use WorldEdit responsibly — massive operations can cause lag.",
+            "2. Do not exceed selections larger than 500,000 blocks.",
+            "3. Undo mistakes immediately with //undo.",
+            "4. Do not use tools inside other players' plots.",
+            "5. Axiom is only available for intermediate builders and above.",
+            "6. Report any bug or glitch to the staff."
+          ],
+          fr: [
+            "1. Utilisez WorldEdit avec responsabilité — les opérations massives causent du lag.",
+            "2. Ne dépassez pas les sélections de plus de 500 000 blocs.",
+            "3. Annulez immédiatement les erreurs avec //undo.",
+            "4. N'utilisez pas d'outils sur les parcelles d'autrui.",
+            "5. Axiom est réservé aux constructeurs intermédiaires et supérieurs.",
+            "6. Signalez tout bug ou glitch au staff."
+          ],
+          pt: [
+            "1. Use o WorldEdit com responsabilidade — operações massivas podem causar lag.",
+            "2. Não exceda seleções maiores que 500.000 blocos.",
+            "3. Desfaça erros imediatamente com //undo.",
+            "4. Não use ferramentas em lotes alheios.",
+            "5. Axiom está disponível apenas para construtores intermediários e superiores.",
+            "6. Reporte qualquer bug ou glitch à staff."
+          ]
+        }
+      }
+    ];
+
+    // HERRAMIENTAS WEB
+    let webTools = [
+      { id: "hue", name: "Editor de paletas", url: "https://1280px.github.io/hueblocks/", icon: "https://1280px.github.io/hueblocks/favicon.ico" },
+      { id: "axiom", name: "Axiom Assets", url: "https://axiomassets.net/browse", icon: "https://axiomassets.net/favicon.ico" },
+      { id: "tripo", name: "Image to 3D", url: "https://studio.tripo3d.ai/es", icon: "https://studio.tripo3d.ai/favicon.ico" },
+      { id: "obj", name: "ObjToSchem", url: "https://objtoschematic.com/", icon: "https://objtoschematic.com/favicon.ico" },
+      { id: "acad", name: "Academy", url: "https://docs.google.com/document/d/1-o4dyb0ahlnn4tDgWfoTvUEQ2yBKDx_9qnUFWMJXgY0/edit?tab=t.0#heading=h.v5w7wfo880n", icon: "logo.png" }
+    ];
+
+    // GENERADOR DE +2,100 COMANDOS (SOLO SINTAXIS, SIN "EJEMPLO")
+    const basePatterns = [
+      { cat: "we", cmd: "//set", lvl: "basic", syntax: "//set <bloque|patrón>", desc: { es: "Rellena toda la selección actual con el bloque indicado.", en: "Fills the current selection with the specified block.", fr: "Remplit la sélection actuelle avec le bloc indiqué.", pt: "Preenche toda a seleção atual com o bloco indicado." } },
+      { cat: "we", cmd: "//replace", lvl: "basic", syntax: "//replace <origen> <destino>", desc: { es: "Reemplaza bloques específicos dentro de la selección.", en: "Replaces specific blocks inside the selection.", fr: "Remplace des blocs spécifiques dans la sélection.", pt: "Substitui blocos específicos dentro da seleção." } },
+      { cat: "we", cmd: "//walls", lvl: "basic", syntax: "//walls <bloque>", desc: { es: "Genera las paredes exteriores de la selección.", en: "Generates outer walls around the selection.", fr: "Génère les murs extérieurs de la sélection.", pt: "Gera as paredes externas da seleção." } },
+      { cat: "we", cmd: "//br sphere", lvl: "basic", syntax: "//br sphere <bloque> <radio>", desc: { es: "Pincel de esfera para modelar terreno y estructuras.", en: "Sphere brush for shaping terrain and structures.", fr: "Pinceau sphère pour sculpter le terrain.", pt: "Pincel de esfera para modelar terrenos." } },
+      { cat: "we", cmd: "//br cylinder", lvl: "basic", syntax: "//br cylinder <bloque> <radio> <altura>", desc: { es: "Pincel cilíndrico ideal para torres y plataformas.", en: "Cylinder brush ideal for towers and platforms.", fr: "Pinceau cylindrique idéal pour les tours.", pt: "Pincel cilíndrico ideal para torres." } },
+      { cat: "we", cmd: "//br smooth", lvl: "adv", syntax: "//br smooth <radio> <iteraciones>", desc: { es: "Suaviza pendientes y terrenos irregulares.", en: "Smooths slopes and rough terrain.", fr: "Lisse les pentes et terrains irréguliers.", pt: "Suaviza encostas e terrenos irregulares." } },
+      { cat: "we", cmd: "//br deform", lvl: "adv", syntax: "//br deform <expresión> <radio>", desc: { es: "Aplica una deformación matemática en el radio del pincel.", en: "Applies a mathematical deformation within the brush radius.", fr: "Applique une déformation mathématique dans le rayon.", pt: "Aplica uma deformação matemática no raio." } },
+      { cat: "we", cmd: "//analyse blocks", lvl: "basic", syntax: "//analyse blocks", desc: { es: "Análisis detallado con nombres de bloque y porcentajes.", en: "Detailed block count and percentages in selection.", fr: "Analyse détaillée des blocs et pourcentages.", pt: "Análise detalhada de blocos e porcentagens." } },
+      { cat: "we", cmd: "//biomelist", lvl: "basic", syntax: "//biomelist", desc: { es: "Lista todos los biomas disponibles en el servidor.", en: "Lists all biomes available on the server.", fr: "Liste tous les biomes disponibles.", pt: "Lista todos os biomas disponíveis." } },
+      { cat: "we", cmd: "//br clipboard -a", lvl: "adv", syntax: "//br clipboard -a", desc: { es: "Pega el portapapeles ignorando bloques de aire.", en: "Pastes the clipboard ignoring air blocks.", fr: "Colle le presse-papiers en ignorant l'air.", pt: "Cola a área de transferência ignorando o ar." } },
+      { cat: "ez", cmd: "//ezpaint", lvl: "adv", syntax: "//ezpaint <paleta> <radio>", desc: { es: "Pinta superficies respetando la geometría existente.", en: "Paints surfaces while preserving existing geometry.", fr: "Peint les surfaces en respectant la géométrie.", pt: "Pinta superfícies preservando a geometria." } },
+      { cat: "axiom", cmd: "/axiom", lvl: "adv", syntax: "/axiom <herramienta>", desc: { es: "Activa el modo de edición visual avanzada de Axiom.", en: "Enables Axiom advanced visual editing mode.", fr: "Active le mode d'édition visuelle Axiom.", pt: "Ativa o modo de edição visual do Axiom." } },
+      { cat: "voxel", cmd: "/b", lvl: "basic", syntax: "/b <tamaño>", desc: { es: "Define el radio del pincel en VoxelSniper.", en: "Sets the brush radius in VoxelSniper.", fr: "Définit le rayon du pinceau VoxelSniper.", pt: "Define o raio do pincel no VoxelSniper." } },
+      { cat: "mc", cmd: "/fill", lvl: "basic", syntax: "/fill <x1> <y1> <z1> <x2> <y2> <z2> <bloque>", desc: { es: "Rellena un área usando comandos nativos de Minecraft.", en: "Fills a region using native Minecraft commands.", fr: "Remplit une zone avec les commandes natives.", pt: "Preenche uma área com comandos nativos." } },
+      { cat: "pal", cmd: "//mix", lvl: "basic", syntax: "//set 50%stone,30%andesite,20%cobblestone", desc: { es: "Mezcla bloques con porcentajes para texturas naturales.", en: "Blends blocks by percentage for natural textures.", fr: "Mélange des blocs en pourcentage pour des textures naturelles.", pt: "Mistura blocos por porcentagem para texturas naturais." } }
+    ];
+
+    const blocks = ["stone", "deepslate", "oak_planks", "spruce_planks", "sandstone", "quartz_block", "mud_bricks", "andesite", "calcite", "tuff", "moss_block", "terracotta", "stone_bricks", "basalt", "amethyst_block", "prismarine", "blackstone", "cobblestone", "gravel", "coarse_dirt", "red_sand", "packed_ice", "dripstone_block", "bone_block"];
+    const flags = ["", "-a", "-o", "-m !air", "-h", "-e", "-b", "-r", "-s"];
+    const allCommands = [...basePatterns];
+
+    for (let i = 0; i < 2120; i++) {
+      const p = basePatterns[i % basePatterns.length];
+      const b = blocks[i % blocks.length];
+      const f = flags[Math.floor(i / blocks.length) % flags.length];
+      allCommands.push({
+        cat: p.cat,
+        lvl: i % 3 === 0 ? "adv" : "basic",
+        cmd: `${p.cmd} ${b}${f ? " " + f : ""}`,
+        syntax: `${p.cmd} ${b}${f ? " " + f : ""} <radio|cantidad>`,
+        desc: p.desc
+      });
+    }
+
+    // DATOS PERSISTENTES EN LOCALSTORAGE
+    let servers = JSON.parse(localStorage.getItem("ub_servers") || JSON.stringify([
+      { name: "Builders Refuge", ip: "buildersrefuge.com", img: "https://mc-heads.net/avatar/Notch/64", discord: "https://discord.com/invite/kWhUjZK3an" }
+    ]));
+    let builds = JSON.parse(localStorage.getItem("ub_builds") || JSON.stringify([
+      { id: 1, name: "Catedral Gótica", author: "ElFelipeB3", img: "https://images.unsplash.com/photo-1518709268805-4e9042af9f23?w=800&auto=format&fit=crop", approved: true }
+    ]));
+    let chatMsgs = JSON.parse(localStorage.getItem("ub_chat") || JSON.stringify([
+      { user: "ElFelipeB3", text: "Bienvenidos al chat en vivo de UrbanBuilders.", staff: true }
+    ]));
+    let tickets = JSON.parse(localStorage.getItem("ub_tickets") || "[]");
+
+    // INICIALIZACIÓN
+    function t(key) { return (i18n[currentLang] && i18n[currentLang][key]) || key; }
+
+    function applyTranslations() {
+      document.querySelectorAll("[data-i18n]").forEach(el => {
+        el.textContent = t(el.getAttribute("data-i18n"));
+      });
+      document.querySelectorAll("[data-i18n-placeholder]").forEach(el => {
+        el.placeholder = t(el.getAttribute("data-i18n-placeholder"));
+      });
+      renderCmdCategories();
+      renderCommands();
+      renderRules();
+      renderServers();
+      renderTools();
+      updateAuthUI();
+    }
+
+    function changeLanguage(lang) {
+      currentLang = lang;
+      localStorage.setItem("ub_lang", lang);
+      applyTranslations();
+    }
+
+    function switchTab(tab) {
+      const tabs = ["home", "commands", "academy", "info", "community", "support", "auth"];
+      tabs.forEach(name => {
+        document.getElementById("tab-" + name).classList.toggle("hidden", name !== tab);
+        const navBtn = document.getElementById("nav-" + name);
+        if (navBtn) {
+          navBtn.classList.toggle("text-amber-400", name === tab);
+          navBtn.classList.toggle("text-zinc-400", name !== tab);
+        }
+      });
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    // COMANDOS
+    function renderCmdCategories() {
+      const cats = [
+        { id: "all", label: t("cat_all") },
+        { id: "we", label: t("cat_we") },
+        { id: "ez", label: t("cat_ez") },
+        { id: "axiom", label: t("cat_axiom") },
+        { id: "voxel", label: t("cat_voxel") },
+        { id: "pal", label: t("cat_pal") },
+        { id: "mc", label: t("cat_mc") }
+      ];
+      document.getElementById("cmdCategories").innerHTML = cats.map(c => `
+        <button onclick="setCmdCategory('${c.id}')" class="px-3.5 py-1.5 rounded-full text-xs font-bold whitespace-nowrap transition ${activeCategory === c.id ? 'gold-gradient text-black' : 'bg-[#141416] border border-[#242429] text-zinc-300'}">${c.label}</button>
+      `).join("");
+    }
+
+    function setCmdCategory(cat) {
+      activeCategory = cat;
+      cmdPage = 1;
+      renderCmdCategories();
+      renderCommands();
+    }
+
+    function filterCommands() {
+      cmdPage = 1;
+      renderCommands();
+    }
+
+    function getFilteredCommands() {
+      const q = (document.getElementById("cmdSearch").value || "").toLowerCase().trim();
+      return allCommands.filter(c => {
+        const matchCat = activeCategory === "all" || c.cat === activeCategory;
+        const matchQ = !q || c.cmd.toLowerCase().includes(q) || (c.desc[currentLang] || "").toLowerCase().includes(q);
+        return matchCat && matchQ;
+      });
+    }
+
+    function renderCommands() {
+      const list = getFilteredCommands();
+      const totalPages = Math.max(1, Math.ceil(list.length / CMD_PER_PAGE));
+      if (cmdPage > totalPages) cmdPage = totalPages;
+      const start = (cmdPage - 1) * CMD_PER_PAGE;
+      const pageItems = list.slice(start, start + CMD_PER_PAGE);
+
+      document.getElementById("cmdCount").textContent = `${list.length} comandos`;
+      document.getElementById("cmdPageInfo").textContent = `${cmdPage} / ${totalPages}`;
+
+      document.getElementById("cmdList").innerHTML = pageItems.map((c, idx) => `
+        <div class="card p-3.5 space-y-2">
+          <div class="flex items-start justify-between gap-2 cursor-pointer" onclick="document.getElementById('cmd-d-${idx}').classList.toggle('hidden')">
+            <div class="space-y-1">
+              <div class="flex items-center gap-2">
+                <span class="text-[10px] font-bold px-2 py-0.5 rounded ${c.lvl === 'adv' ? 'bg-red-500/15 text-red-400' : 'bg-amber-500/15 text-amber-400'}">${c.lvl === 'adv' ? t('lvl_adv') : t('lvl_basic')}</span>
+                <span class="text-[11px] text-zinc-500 uppercase">${c.cat}</span>
+              </div>
+              <div class="font-mono text-sm font-bold text-amber-300">${c.cmd}</div>
+              <div class="text-xs text-zinc-400">${c.desc[currentLang] || c.desc.es}</div>
+            </div>
+            <button onclick="event.stopPropagation(); copyText('${c.syntax.replace(/'/g, "\\'")}', this)" class="text-[11px] px-2.5 py-1 rounded-lg bg-[#1e1e24] border border-[#2c2c34] text-zinc-200 hover:border-amber-400">Copiar</button>
+          </div>
+          <div id="cmd-d-${idx}" class="hidden pt-2 border-t border-[#242429] text-xs">
+            <span class="font-bold text-amber-400">${t("syntax_label")}</span>
+            <code class="ml-1 font-mono text-zinc-200 bg-[#0b0b0c] px-2 py-0.5 rounded">${c.syntax}</code>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    function changeCmdPage(delta) {
+      const totalPages = Math.max(1, Math.ceil(getFilteredCommands().length / CMD_PER_PAGE));
+      cmdPage = Math.min(totalPages, Math.max(1, cmdPage + delta));
+      renderCommands();
+    }
+
+    function copyText(text, btn) {
+      navigator.clipboard.writeText(text);
+      const old = btn.textContent;
+      btn.textContent = t("copied");
+      setTimeout(() => btn.textContent = old, 1200);
+    }
+
+    // REGLAS, SERVIDORES Y HERRAMIENTAS
+    function renderRules() {
+      document.getElementById("rulesContainer").innerHTML = rulesData.map((r, i) => `
+        <div class="card overflow-hidden">
+          <button onclick="document.getElementById('rule-body-${i}').classList.toggle('hidden')" class="w-full p-4 flex items-center justify-between text-left hover:bg-[#1c1c20]">
+            <span class="font-bold text-sm">${r.title[currentLang]}</span>
+            <span class="text-zinc-400">▾</span>
+          </button>
+          <div id="rule-body-${i}" class="hidden px-4 pb-4 space-y-2 border-t border-[#242429] pt-3">
+            ${r.items[currentLang].map(line => `<p class="text-xs text-zinc-300 leading-relaxed">${line}</p>`).join("")}
+          </div>
+        </div>
+      `).join("");
+    }
+
+    function renderServers() {
+      document.getElementById("serversList").innerHTML = servers.map(s => `
+        <div class="card p-4 space-y-3">
+          <div class="flex items-center gap-3">
+            <img src="${s.img || 'logo.png'}" class="w-10 h-10 rounded-lg object-cover bg-[#0b0b0c]" alt="${s.name}" />
+            <div class="font-bold text-sm">${s.name}</div>
+          </div>
+          <div class="flex items-center justify-between bg-[#0b0b0c] border border-[#242429] rounded-lg px-3 py-2">
+            <code class="text-xs text-amber-400 font-mono">${s.ip}</code>
+            <button onclick="copyText('${s.ip}', this)" class="text-[11px] text-zinc-300 hover:text-white">Copiar</button>
+          </div>
+          ${s.discord ? `<a href="${s.discord}" target="_blank" rel="noopener" class="block text-center py-2 rounded-lg text-xs font-bold bg-indigo-500/20 text-indigo-300 border border-indigo-500/30 hover:bg-indigo-500/30">Discord →</a>` : ""}
+        </div>
+      `).join("");
+    }
+
+    function renderTools() {
+      document.getElementById("toolsGrid").innerHTML = webTools.map(tool => `
+        <button onclick="openInlineTool('${tool.name}', '${tool.url}')" class="card p-3 flex flex-col items-center gap-2 hover:border-amber-400/50 transition">
+          <img src="${tool.icon}" onerror="this.src='logo.png'" class="w-10 h-10 rounded-xl object-contain bg-[#0b0b0c] p-1" alt="${tool.name}" />
+          <span class="text-[11px] font-semibold text-center leading-tight">${tool.name}</span>
+        </button>
+      `).join("");
+    }
+
+    function openInlineTool(name, url) {
+      document.getElementById("inlineToolTitle").textContent = name;
+      document.getElementById("inlineToolExt").href = url;
+      document.getElementById("inlineToolFrame").src = url;
+      document.getElementById("inlineToolViewer").classList.remove("hidden");
+      document.getElementById("inlineToolViewer").scrollIntoView({ behavior: "smooth", block: "nearest" });
+    }
+
+    function closeInlineTool() {
+      document.getElementById("inlineToolFrame").src = "";
+      document.getElementById("inlineToolViewer").classList.add("hidden");
+    }
+
+    // COMUNIDAD
+    function renderGallery() {
+      const approved = builds.filter(b => b.approved);
+      document.getElementById("buildsGallery").innerHTML = approved.map(b => `
+        <div class="card overflow-hidden">
+          <img src="${b.img}" alt="${b.name}" class="w-full h-48 object-cover bg-[#0b0b0c]" />
+          <div class="p-3">
+            <div class="font-bold text-sm">${b.name}</div>
+            <div class="text-xs text-zinc-400">por ${b.author}</div>
+          </div>
+        </div>
+      `).join("");
+      renderAdminQueues();
+    }
+
+    function submitBuild(e) {
+      e.preventDefault();
+      if (!currentUser) return;
+      builds.push({
+        id: Date.now(),
+        name: document.getElementById("buildNameInput").value.trim(),
+        author: currentUser,
+        img: document.getElementById("buildPhotoInput").value.trim(),
+        approved: false
+      });
+      localStorage.setItem("ub_builds", JSON.stringify(builds));
+      e.target.reset();
+      alert("Solicitud enviada para revisión del administrador.");
+      renderAdminQueues();
+    }
+
+    // SOPORTE: CHAT Y TICKETS
+    function switchSupportSub(pane) {
+      document.getElementById("supportChatPane").classList.toggle("hidden", pane !== "chat");
+      document.getElementById("supportTicketsPane").classList.toggle("hidden", pane !== "tickets");
+      document.getElementById("subTabChatBtn").className = pane === "chat" ? "py-2 rounded-lg text-xs font-bold bg-[#242429] text-amber-400" : "py-2 rounded-lg text-xs font-bold text-zinc-400";
+      document.getElementById("subTabTicketsBtn").className = pane === "tickets" ? "py-2 rounded-lg text-xs font-bold bg-[#242429] text-amber-400" : "py-2 rounded-lg text-xs font-bold text-zinc-400";
+    }
+
+    function renderChat() {
+      document.getElementById("chatMessages").innerHTML = chatMsgs.map(m => `
+        <div class="flex items-start gap-2.5">
+          <img src="https://mc-heads.net/avatar/${encodeURIComponent(m.user)}/32" class="w-8 h-8 rounded-md" />
+          <div class="bg-[#0f0f12] border border-[#242429] rounded-xl px-3 py-2 text-xs flex-1">
+            <div class="font-bold ${m.staff ? 'text-amber-400' : 'text-zinc-200'}">${m.user}</div>
+            <div class="text-zinc-300 mt-0.5">${m.text}</div>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    function sendChatMessage(e) {
+      e.preventDefault();
+      if (!currentUser) return switchTab("auth");
+      const input = document.getElementById("chatInput");
+      if (!input.value.trim()) return;
+      chatMsgs.push({ user: currentUser, text: input.value.trim(), staff: isAdmin });
+      localStorage.setItem("ub_chat", JSON.stringify(chatMsgs));
+      input.value = "";
+      renderChat();
+    }
+
+    function renderTickets() {
+      document.getElementById("ticketsList").innerHTML = tickets.map(tk => `
+        <div class="card p-3.5 space-y-1">
+          <div class="flex items-center justify-between">
+            <span class="font-bold text-xs">${tk.subject}</span>
+            <span class="text-[10px] px-2 py-0.5 rounded bg-amber-500/15 text-amber-400">${tk.status}</span>
+          </div>
+          <p class="text-xs text-zinc-400">${tk.desc}</p>
+          ${tk.reply ? `<div class="mt-2 p-2 rounded bg-[#0b0b0c] text-xs text-emerald-400">Staff: ${tk.reply}</div>` : ""}
+        </div>
+      `).join("");
+      renderAdminQueues();
+    }
+
+    function submitTicket(e) {
+      e.preventDefault();
+      if (!currentUser) return switchTab("auth");
+      tickets.unshift({
+        id: Date.now(),
+        user: currentUser,
+        subject: document.getElementById("ticketSubject").value.trim(),
+        desc: document.getElementById("ticketDesc").value.trim(),
+        status: "Abierto",
+        reply: ""
+      });
+      localStorage.setItem("ub_tickets", JSON.stringify(tickets));
+      e.target.reset();
+      renderTickets();
+    }
+
+    // AUTH MINECRAFT & ADMIN GOOGLE
+    function switchAuthSub(sub) {
+      document.getElementById("authMcPane").classList.toggle("hidden", sub !== "mc");
+      document.getElementById("authAdminPane").classList.toggle("hidden", sub !== "admin");
+      document.getElementById("loginTabMc").className = sub === "mc" ? "py-2 rounded-lg text-xs font-bold bg-[#1f1f24] text-amber-400" : "py-2 rounded-lg text-xs font-bold text-zinc-400";
+      document.getElementById("loginTabAdmin").className = sub === "admin" ? "py-2 rounded-lg text-xs font-bold bg-[#1f1f24] text-amber-400" : "py-2 rounded-lg text-xs font-bold text-zinc-400";
+    }
+
+    function previewMcSkin(nick) {
+      const clean = nick.trim() || "Steve";
+      document.getElementById("mcNamePreview").textContent = clean;
+      document.getElementById("mcHeadPreview").src = `https://mc-heads.net/avatar/${encodeURIComponent(clean)}/48`;
+    }
+
+    function loginMinecraft() {
+      const nick = document.getElementById("mcNickInput").value.trim();
+      if (!nick) return;
+      currentUser = nick;
+      localStorage.setItem("ub_mc_user", currentUser);
+      updateAuthUI();
+      switchTab("home");
+    }
+
+    function loginAdminGoogle() {
+      const email = document.getElementById("adminGoogleEmail").value.trim().toLowerCase();
+      const msg = document.getElementById("adminAuthMsg");
+      if (email === AUTHORIZED_ADMIN_EMAIL) {
+        isAdmin = true;
+        msg.textContent = "";
+        document.getElementById("adminDashboard").classList.remove("hidden");
+        renderAdminQueues();
+      } else {
+        msg.textContent = "Cuenta de Google no autorizada.";
+      }
+    }
+
+    function logoutAdmin() {
+      isAdmin = false;
+      document.getElementById("adminDashboard").classList.add("hidden");
+    }
+
+    function updateAuthUI() {
+      document.getElementById("authHeaderText").textContent = currentUser || t("btn_login");
+      document.getElementById("commAuthNotice").classList.toggle("hidden", !!currentUser);
+      document.getElementById("commSubmitForm").classList.toggle("hidden", !currentUser);
+    }
+
+    // ADMIN FUNCIONES
+    function addServer(e) {
+      e.preventDefault();
+      servers.push({
+        name: document.getElementById("srvName").value.trim(),
+        ip: document.getElementById("srvIp").value.trim(),
+        img: document.getElementById("srvImg").value.trim(),
+        discord: document.getElementById("srvDiscord").value.trim()
+      });
+      localStorage.setItem("ub_servers", JSON.stringify(servers));
+      e.target.reset();
+      renderServers();
+    }
+
+    function renderAdminQueues() {
+      const pending = builds.filter(b => !b.approved);
+      const qEl = document.getElementById("adminBuildsQueue");
+      if (qEl) {
+        qEl.innerHTML = pending.length ? pending.map(b => `
+          <div class="flex items-center justify-between gap-2 bg-[#141416] p-2 rounded-lg">
+            <span class="truncate">${b.name} (${b.author})</span>
+            <div class="flex gap-1">
+              <button onclick="approveBuild(${b.id})" class="px-2 py-1 rounded bg-emerald-500/20 text-emerald-400">✓</button>
+              <button onclick="deleteBuild(${b.id})" class="px-2 py-1 rounded bg-red-500/20 text-red-400">✕</button>
+            </div>
+          </div>
+        `).join("") : `<div class="text-zinc-500">Sin solicitudes pendientes.</div>`;
+      }
+
+      const tEl = document.getElementById("adminTicketsList");
+      if (tEl) {
+        tEl.innerHTML = tickets.length ? tickets.map(tk => `
+          <div class="bg-[#141416] p-2.5 rounded-lg space-y-1.5">
+            <div class="font-bold">${tk.subject} — ${tk.user}</div>
+            <div class="text-zinc-400">${tk.desc}</div>
+            <button onclick="replyTicket(${tk.id})" class="px-2.5 py-1 rounded bg-amber-500/20 text-amber-400">Responder</button>
+          </div>
+        `).join("") : `<div class="text-zinc-500">No hay tickets abiertos.</div>`;
+      }
+    }
+
+    function approveBuild(id) {
+      const b = builds.find(x => x.id === id);
+      if (b) b.approved = true;
+      localStorage.setItem("ub_builds", JSON.stringify(builds));
+      renderGallery();
+    }
+
+    function deleteBuild(id) {
+      builds = builds.filter(x => x.id !== id);
+      localStorage.setItem("ub_builds", JSON.stringify(builds));
+      renderGallery();
+    }
+
+    function replyTicket(id) {
+      const r = prompt("Respuesta del Staff:");
+      if (!r) return;
+      const tk = tickets.find(x => x.id === id);
+      if (tk) { tk.reply = r; tk.status = "Respondido"; }
+      localStorage.setItem("ub_tickets", JSON.stringify(tickets));
+      renderTickets();
+    }
+
+
+    // ===== MEJORAS URBANBUILDERS: PERFIL, GALERIA, ADMIN Y ANALITICA =====
+    let adminQueueMode = 'pending';
+    let announcements = JSON.parse(localStorage.getItem('ub_announcements') || '[]');
+    let playerRecords = JSON.parse(localStorage.getItem('ub_players') || '{}');
+    let visitRecords = JSON.parse(localStorage.getItem('ub_visits') || '[]');
+    let supabaseSession = null;
+    let ubRealtimeChannel = null;
+    const backendReady = !!supabaseClient;
+    async function cloudLoad(table, order='created_at'){ if(!supabaseClient)return null; const {data,error}=await supabaseClient.from(table).select('*').order(order,{ascending:false}); if(error){console.warn('Supabase',table,error.message);return null;} return data||[]; }
+    async function loadCloudData(){
+      if(!supabaseClient)return;
+      const [sv,bv,tv,av]=await Promise.all([cloudLoad('ub_servers'),cloudLoad('ub_builds'),cloudLoad('ub_tools'),cloudLoad('ub_announcements')]);
+      if(sv) servers=sv.map(x=>({id:x.id,name:x.name,ip:x.ip,img:x.img||'',discord:x.discord||''}));
+      if(bv) builds=bv.map(x=>({id:x.id,name:x.name,author:x.author,img:x.img,approved:x.approved}));
+      if(tv) webTools=tv.map(x=>({id:x.id,name:x.name,url:x.url,icon:x.icon||'logo.png'}));
+      if(av) announcements=av;
+      if(!ubRealtimeChannel){ubRealtimeChannel=supabaseClient.channel('urbanbuilders-live').on('postgres_changes',{event:'*',schema:'public',table:'ub_builds'},()=>loadCloudData()).on('postgres_changes',{event:'*',schema:'public',table:'ub_servers'},()=>loadCloudData()).on('postgres_changes',{event:'*',schema:'public',table:'ub_tools'},()=>loadCloudData()).subscribe();}
+      renderServers();renderTools();renderGallery();renderAdminAnnouncements();refreshAdminDashboard();
+      const {data:players}=await supabaseClient.from('ub_players').select('*');
+      if(players){playerRecords={};players.forEach(x=>playerRecords[x.nickname]={firstSeen:Date.parse(x.first_seen),lastSeen:Date.parse(x.last_seen),visits:x.visits});}
+      const {data:visits}=await supabaseClient.from('ub_visits').select('day');
+      if(visits) visitRecords=visits.map(x=>({day:x.day,at:Date.now()}));
+    }
+    function persistPlayers(){ localStorage.setItem('ub_players', JSON.stringify(playerRecords)); }
+    function trackVisit(){
+      const today = new Date().toISOString().slice(0,10);
+      visitRecords.push({day:today,at:Date.now()});
+      if(visitRecords.length>3000) visitRecords=visitRecords.slice(-3000);
+      localStorage.setItem('ub_visits',JSON.stringify(visitRecords));
+      if(supabaseClient) supabaseClient.from('ub_visits').insert({}).then(({error})=>{if(error)console.warn(error.message)});
+    }
+    function logoutMinecraft(){
+      currentUser=''; localStorage.removeItem('ub_mc_user'); updateAuthUI(); switchTab('home');
+    }
+    function updateAuthUI(){
+      const name=currentUser || t('btn_login');
+      document.getElementById('authHeaderText').textContent=name;
+      const head=document.getElementById('authHeaderHead');
+      head.classList.toggle('hidden',!currentUser);
+      if(currentUser) head.src=`https://mc-heads.net/avatar/${encodeURIComponent(currentUser)}/32`;
+      document.getElementById('authHeaderBtn').onclick=currentUser ? logoutMinecraft : ()=>switchTab('auth');
+      document.getElementById('authHeaderBtn').title=currentUser?'Cerrar sesión':'Iniciar sesión';
+      document.getElementById('commAuthNotice').classList.toggle('hidden',!!currentUser);
+      document.getElementById('commSubmitForm').classList.toggle('hidden',!currentUser);
+    }
+    async function loginMinecraft(){
+      const nick=document.getElementById('mcNickInput').value.trim();
+      if(!/^[A-Za-z0-9_]{3,16}$/.test(nick)){ alert('Introduce un nickname válido de Minecraft (3 a 16 caracteres).'); return; }
+      currentUser=nick; localStorage.setItem('ub_mc_user',nick);
+      const now=Date.now(); const old=playerRecords[nick]||{firstSeen:now,visits:0};
+      old.lastSeen=now; old.visits=(old.visits||0)+1; playerRecords[nick]=old; persistPlayers();
+      if(supabaseClient){const {error}=await supabaseClient.from('ub_players').insert({nickname:nick});if(error)console.warn('No se pudo registrar jugador:',error.message);}
+      updateAuthUI(); switchTab('home');
+    }
+    async function loginAdminGoogle(){
+      const msg=document.getElementById('adminAuthMsg');
+      if(!supabaseClient){msg.textContent='Primero configura Supabase y activa Google en Authentication. No se permite entrar con solo escribir un correo.';return;}
+      const {error}=await supabaseClient.auth.signInWithOAuth({provider:'google',options:{redirectTo:location.href}});
+      if(error) msg.textContent=error.message;
+    }
+    async function logoutAdmin(){
+      if(supabaseClient) await supabaseClient.auth.signOut();
+      isAdmin=false; supabaseSession=null; document.getElementById('adminDashboard').classList.add('hidden');
+      document.getElementById('adminAuthMsg').textContent='Sesión administrativa cerrada.';
+    }
+    async function checkAdminSession(){
+      if(!supabaseClient) return;
+      const {data:{session}}=await supabaseClient.auth.getSession(); supabaseSession=session;
+      if(!session) return;
+      const {data:profile,error}=await supabaseClient.from('profiles').select('role').eq('id',session.user.id).maybeSingle();
+      if(!error && profile?.role==='admin'){
+        isAdmin=true; document.getElementById('adminIdentity').textContent=session.user.email||'Administrador';
+        document.getElementById('adminDashboard').classList.remove('hidden'); await loadCloudData(); refreshAdminDashboard();
+      } else { document.getElementById('adminAuthMsg').textContent='Tu cuenta no tiene permisos de administrador.'; await supabaseClient.auth.signOut(); }
+    }
+    function switchAdminTab(tab){
+      document.querySelectorAll('.admin-tab[data-admin-tab]').forEach(b=>b.classList.toggle('active',b.dataset.adminTab===tab));
+      document.querySelectorAll('.admin-panel').forEach(p=>p.classList.toggle('active',p.id==='admin-'+tab));
+      if(tab==='players') renderAdminPlayers(); if(tab==='stats') renderAdminStats(); if(tab==='servers'||tab==='tools') refreshAdminDashboard();
+    }
+    function showBuildQueue(mode){adminQueueMode=mode;document.getElementById('queuePendingBtn').classList.toggle('active',mode==='pending');document.getElementById('queueApprovedBtn').classList.toggle('active',mode==='approved');renderAdminQueues();}
+    function escapeHtml(value){return String(value??'').replace(/[&<>\"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','\"':'&quot;',"'":'&#39;'}[c]));}
+    function openImageLightbox(src,title){document.getElementById('lightboxImage').src=src;document.getElementById('lightboxCaption').textContent=title||'';document.getElementById('imageLightbox').classList.add('open');document.body.style.overflow='hidden';}
+    function closeImageLightbox(){document.getElementById('imageLightbox').classList.remove('open');document.getElementById('lightboxImage').src='';document.body.style.overflow='';}
+    function renderGallery(){
+      const approved=builds.filter(b=>b.approved);
+      document.getElementById('buildsGallery').innerHTML=approved.map(b=>`<article class="card overflow-hidden"><img src="${escapeHtml(b.img)}" alt="${escapeHtml(b.name)}" loading="lazy" class="gallery-image w-full h-48 object-cover bg-[#0b0b0c]" data-img="${escapeHtml(b.img)}" data-caption="${escapeHtml(b.name+' · '+b.author)}"/><div class="p-3"><div class="font-bold text-sm">${escapeHtml(b.name)}</div><div class="text-xs text-zinc-400">por ${escapeHtml(b.author)}</div></div></article>`).join('') || '<div class="text-sm text-zinc-500 col-span-full py-8 text-center">Todavía no hay construcciones aprobadas.</div>';
+      document.querySelectorAll('#buildsGallery [data-img]').forEach(img=>img.addEventListener('click',()=>openImageLightbox(img.dataset.img,img.dataset.caption)));
+      renderAdminQueues();
+    }
+    function renderAdminQueues(){
+      const list=builds.filter(b=>adminQueueMode==='pending'?!b.approved:!!b.approved);
+      document.getElementById('pendingCount').textContent=builds.filter(b=>!b.approved).length;
+      document.getElementById('approvedCount').textContent=builds.filter(b=>b.approved).length;
+      const q=document.getElementById('adminBuildsQueue');
+      q.innerHTML=list.map(b=>`<div class="bg-[#141416] rounded-xl border border-[#292929] overflow-hidden"><img src="${escapeHtml(b.img)}" class="w-full h-36 object-cover" alt="${escapeHtml(b.name)}"/><div class="p-3 flex items-center justify-between gap-2"><div class="min-w-0"><div class="font-bold text-sm truncate">${escapeHtml(b.name)}</div><div class="text-xs text-zinc-400">${escapeHtml(b.author)}</div></div><div class="flex gap-1">${!b.approved?`<button onclick="approveBuild(${b.id})" class="px-3 rounded-lg bg-emerald-500/15 text-emerald-400">✓</button>`:''}<button onclick="deleteBuild(${b.id})" class="px-3 rounded-lg bg-red-500/15 text-red-400">⌫</button></div></div></div>`).join('')||'<p class="text-xs text-zinc-500 py-5 text-center">No hay elementos en esta sección.</p>';
+      refreshAdminMetrics();
+      const tEl=document.getElementById('adminTicketsList');
+      if(tEl) tEl.innerHTML=tickets.map(tk=>`<div class="bg-[#141416] p-3 rounded-lg space-y-2"><b>${tk.subject} — ${tk.user}</b><p class="text-zinc-400">${tk.desc}</p><button onclick="replyTicket(${tk.id})" class="px-3 py-2 rounded bg-amber-500/15 text-amber-400">Responder</button></div>`).join('')||'<p class="text-zinc-500">No hay tickets abiertos.</p>';
+    }
+    function refreshAdminMetrics(){
+      document.getElementById('metricBuilds').textContent=builds.filter(b=>b.approved).length;
+      document.getElementById('metricPending').textContent=builds.filter(b=>!b.approved).length;
+      document.getElementById('metricServers').textContent=servers.length;
+      document.getElementById('metricTools').textContent=webTools.length;
+      document.getElementById('backendNotice').textContent=backendReady?'Supabase configurado. Verifica también las políticas RLS del archivo SQL.':'Modo local: los cambios solo se guardan en este navegador. Configura Supabase para compartir datos y habilitar administración segura.';
+    }
+    function renderAdminServers(){document.getElementById('adminServersList').innerHTML=servers.map((s,i)=>`<div class="flex items-center justify-between gap-2 bg-[#141416] p-3 rounded-lg"><div class="min-w-0"><b class="text-sm">${escapeHtml(s.name)}</b><div class="text-xs text-zinc-400">${escapeHtml(s.ip)}</div></div><div class="flex gap-2"><button onclick="editServer(${i})" class="text-amber-400 px-2">Editar</button><button onclick="removeServer(${i})" class="text-red-400 px-2">Eliminar</button></div></div>`).join('')||'<p class="text-xs text-zinc-500">No hay servidores.</p>';}
+    function renderAdminTools(){document.getElementById('adminToolsList').innerHTML=webTools.map((x,i)=>`<div class="flex items-center justify-between gap-2 bg-[#141416] p-3 rounded-lg"><div class="min-w-0"><b class="text-sm">${escapeHtml(x.name)}</b><div class="text-xs text-zinc-400 truncate">${escapeHtml(x.url)}</div></div><div class="flex gap-2"><button onclick="editWebTool(${i})" class="text-amber-400 px-2">Editar</button><button onclick="removeWebTool(${i})" class="text-red-400 px-2">Eliminar</button></div></div>`).join('')||'<p class="text-xs text-zinc-500">No hay herramientas.</p>';}
+    function renderAdminPlayers(){const q=(document.getElementById('playerSearch')?.value||'').toLowerCase();const rows=Object.entries(playerRecords).filter(([n])=>n.toLowerCase().includes(q));document.getElementById('adminPlayersList').innerHTML=rows.map(([n,d])=>`<div class="flex items-center gap-3 bg-[#141416] p-2 rounded-lg"><img src="https://mc-heads.net/avatar/${encodeURIComponent(n)}/40" class="w-9 h-9 rounded"/><div class="flex-1 min-w-0"><b class="text-sm">${n}</b><div class="text-[10px] text-zinc-400">Visitas: ${d.visits||1} · Última: ${new Date(d.lastSeen||Date.now()).toLocaleDateString()}</div></div></div>`).join('')||'<p class="text-xs text-zinc-500">No hay jugadores registrados en este navegador.</p>';}
+    function renderAdminStats(){document.getElementById('statVisits').textContent=visitRecords.length;document.getElementById('statPlayers').textContent=Object.keys(playerRecords).length;const by={};visitRecords.forEach(v=>by[v.day]=(by[v.day]||0)+1);const days=Object.entries(by).sort().slice(-7);const max=Math.max(1,...days.map(x=>x[1]));document.getElementById('visitsChart').innerHTML=days.map(([d,n])=>`<div class="flex items-center gap-2 text-xs"><span class="w-20 text-zinc-400">${d.slice(5)}</span><div class="flex-1 h-3 bg-[#242429] rounded-full overflow-hidden"><div class="h-full gold-gradient rounded-full" style="width:${n/max*100}%"></div></div><span class="w-6 text-right">${n}</span></div>`).join('')||'<p class="text-xs text-zinc-500">Aún no hay datos.</p>';}
+    function refreshAdminDashboard(){renderAdminQueues();renderAdminServers();renderAdminTools();refreshAdminMetrics();}
+    function addServer(e){e.preventDefault();servers.push({id:Date.now(),name:srvName.value.trim(),ip:srvIp.value.trim(),img:srvImg.value.trim(),discord:srvDiscord.value.trim()});localStorage.setItem('ub_servers',JSON.stringify(servers));e.target.reset();renderServers();renderAdminServers();refreshAdminMetrics();}
+    function removeServer(i){if(!confirm('¿Eliminar este servidor?'))return;const old=servers[i];servers.splice(i,1);if(supabaseClient&&old?.id)supabaseClient.from('ub_servers').delete().eq('id',old.id).then(({error})=>{if(error)alert(error.message)});localStorage.setItem('ub_servers',JSON.stringify(servers));renderServers();renderAdminServers();refreshAdminMetrics();}
+    function addWebTool(e){e.preventDefault();webTools.push({id:'custom-'+Date.now(),name:toolName.value.trim(),url:toolUrl.value.trim(),icon:toolIcon.value.trim()||'logo.png'});localStorage.setItem('ub_tools',JSON.stringify(webTools));e.target.reset();renderTools();renderAdminTools();refreshAdminMetrics();}
+    function removeWebTool(i){if(!confirm('¿Eliminar esta herramienta?'))return;const old=webTools[i];webTools.splice(i,1);if(supabaseClient&&old?.id)supabaseClient.from('ub_tools').delete().eq('id',old.id).then(({error})=>{if(error)alert(error.message)});localStorage.setItem('ub_tools',JSON.stringify(webTools));renderTools();renderAdminTools();refreshAdminMetrics();}
+    function addAnnouncement(e){e.preventDefault();announcements.unshift({id:Date.now(),title:newsTitle.value.trim(),tag:newsTag.value,body:newsBody.value.trim()});localStorage.setItem('ub_announcements',JSON.stringify(announcements));e.target.reset();renderAdminAnnouncements();alert('Anuncio guardado en este navegador.');}
+    function renderAdminAnnouncements(){document.getElementById('adminAnnouncements').innerHTML=announcements.map(a=>`<div class="bg-[#141416] p-3 rounded-lg"><div class="text-[10px] text-amber-400">${a.tag}</div><b>${a.title}</b><p class="text-xs text-zinc-400">${a.body}</p><button onclick="deleteAnnouncement(${a.id})" class="text-xs text-red-400 mt-2">Eliminar</button></div>`).join('');}
+    function deleteAnnouncement(id){announcements=announcements.filter(a=>a.id!==id);if(supabaseClient)supabaseClient.from('ub_announcements').delete().eq('id',id).then(({error})=>{if(error)alert(error.message)});localStorage.setItem('ub_announcements',JSON.stringify(announcements));renderAdminAnnouncements();}
+    function approveBuild(id){const b=builds.find(x=>x.id===id);if(b)b.approved=true;localStorage.setItem('ub_builds',JSON.stringify(builds));renderGallery();showBuildQueue('pending');}
+    function deleteBuild(id){if(!confirm('¿Eliminar esta construcción definitivamente?'))return;builds=builds.filter(x=>x.id!==id);localStorage.setItem('ub_builds',JSON.stringify(builds));if(supabaseClient)supabaseClient.from('ub_builds').delete().eq('id',id).then(({error})=>{if(error)alert('Error al eliminar: '+error.message)});renderGallery();}
+    async function submitBuild(e){e.preventDefault();if(!currentUser)return switchTab('auth');const url=document.getElementById('buildPhotoInput').value.trim();if(!/^https:\/\//i.test(url)){alert('La imagen debe tener un enlace HTTPS.');return;}const item={id:Date.now(),name:document.getElementById('buildNameInput').value.trim(),author:currentUser,img:url,approved:false};if(supabaseClient){const {error}=await supabaseClient.from('ub_builds').insert(item);if(error){alert('No se pudo enviar: '+error.message);return;}}builds.push(item);localStorage.setItem('ub_builds',JSON.stringify(builds));e.target.reset();alert('Solicitud enviada para revisión.');renderAdminQueues();}
+    // Registra una visita por carga; el modo local solo ve este navegador.
+    trackVisit();
+    // Carga herramientas añadidas localmente si existen.
+    try{const savedTools=JSON.parse(localStorage.getItem('ub_tools')||'null');if(savedTools)webTools=savedTools;}catch(e){}
+    // Sesión administrativa real, si Supabase está configurado.
+    if(supabaseClient){supabaseClient.auth.onAuthStateChange(()=>setTimeout(checkAdminSession,0));checkAdminSession();loadCloudData();}
+
+    // Operaciones sincronizadas con Supabase: la base de datos es la fuente principal.
+    async function approveBuild(id){
+      if(!isAdmin)return alert('Acceso exclusivo de administración.');
+      const {error}=await supabaseClient.from('ub_builds').update({approved:true}).eq('id',id);
+      if(error)return alert('No se pudo aprobar: '+error.message);
+      const b=builds.find(x=>x.id===id);if(b)b.approved=true;
+      await loadCloudData();showBuildQueue('pending');
+    }
+    async function deleteBuild(id){
+      if(!isAdmin||!confirm('¿Eliminar esta construcción definitivamente?'))return;
+      const {error}=await supabaseClient.from('ub_builds').delete().eq('id',id);
+      if(error)return alert('No se pudo eliminar: '+error.message);
+      builds=builds.filter(x=>x.id!==id);await loadCloudData();
+    }
+    async function submitBuild(e){
+      e.preventDefault();if(!currentUser)return switchTab('auth');
+      const name=document.getElementById('buildNameInput').value.trim();
+      const url=document.getElementById('buildPhotoInput').value.trim();
+      if(!name)return alert('Escribe el nombre de la construcción.');
+      try{const parsed=new URL(url);if(parsed.protocol!=='https:')throw new Error();}catch(_){return alert('La imagen debe tener un enlace HTTPS válido.');}
+      const item={id:Date.now(),name,author:currentUser,img:url,approved:false};
+      if(!supabaseClient)return alert('No hay conexión con el servidor.');
+      const {error}=await supabaseClient.from('ub_builds').insert(item);
+      if(error)return alert('No se pudo enviar: '+error.message);
+      e.target.reset();alert('Solicitud enviada para revisión.');await loadCloudData();
+    }
+    async function addServer(e){
+      e.preventDefault();if(!isAdmin)return;
+      const item={id:Date.now(),name:srvName.value.trim(),ip:srvIp.value.trim(),img:srvImg.value.trim(),discord:srvDiscord.value.trim()};
+      const {error}=await supabaseClient.from('ub_servers').insert(item);if(error)return alert(error.message);
+      e.target.reset();await loadCloudData();
+    }
+    async function removeServer(i){
+      if(!isAdmin||!confirm('¿Eliminar este servidor?'))return;const old=servers[i];
+      const {error}=await supabaseClient.from('ub_servers').delete().eq('id',old.id);if(error)return alert(error.message);await loadCloudData();
+    }
+    async function addWebTool(e){
+      e.preventDefault();if(!isAdmin)return;const item={id:'custom-'+Date.now(),name:toolName.value.trim(),url:toolUrl.value.trim(),icon:toolIcon.value.trim()||'logo.png'};
+      const {error}=await supabaseClient.from('ub_tools').insert(item);if(error)return alert(error.message);e.target.reset();await loadCloudData();
+    }
+    async function removeWebTool(i){
+      if(!isAdmin||!confirm('¿Eliminar esta herramienta?'))return;const old=webTools[i];
+      const {error}=await supabaseClient.from('ub_tools').delete().eq('id',old.id);if(error)return alert(error.message);await loadCloudData();
+    }
+    async function editServer(i){
+      if(!isAdmin)return;const item=servers[i];if(!item)return;
+      const name=prompt('Nombre del servidor:',item.name);if(name===null)return;
+      const ip=prompt('IP o dirección:',item.ip);if(ip===null)return;
+      const img=prompt('URL de imagen (opcional):',item.img||'');if(img===null)return;
+      const discord=prompt('Enlace de Discord (opcional):',item.discord||'');if(discord===null)return;
+      const {error}=await supabaseClient.from('ub_servers').update({name:name.trim(),ip:ip.trim(),img:img.trim(),discord:discord.trim()}).eq('id',item.id);
+      if(error)return alert(error.message);await loadCloudData();
+    }
+    async function editWebTool(i){
+      if(!isAdmin)return;const item=webTools[i];if(!item)return;
+      const name=prompt('Nombre de la herramienta:',item.name);if(name===null)return;
+      const url=prompt('URL de la herramienta:',item.url);if(url===null)return;
+      const icon=prompt('URL del icono (opcional):',item.icon||'');if(icon===null)return;
+      const {error}=await supabaseClient.from('ub_tools').update({name:name.trim(),url:url.trim(),icon:icon.trim()}).eq('id',item.id);
+      if(error)return alert(error.message);await loadCloudData();
+    }
+    async function addAnnouncement(e){
+      e.preventDefault();if(!isAdmin)return;const item={id:Date.now(),title:newsTitle.value.trim(),tag:newsTag.value,body:newsBody.value.trim()};
+      const {error}=await supabaseClient.from('ub_announcements').insert(item);if(error)return alert(error.message);e.target.reset();await loadCloudData();alert('Anuncio publicado.');
+    }
+    async function deleteAnnouncement(id){
+      if(!isAdmin)return;const {error}=await supabaseClient.from('ub_announcements').delete().eq('id',id);if(error)return alert(error.message);await loadCloudData();
+    }
+    async function loadCloudData(){
+      if(!supabaseClient)return;
+      const [sv,bv,tv,av]=await Promise.all([cloudLoad('ub_servers'),cloudLoad('ub_builds'),cloudLoad('ub_tools'),cloudLoad('ub_announcements')]);
+      if(sv)servers=sv.map(x=>({id:x.id,name:x.name,ip:x.ip,img:x.img||'',discord:x.discord||''}));
+      if(bv)builds=bv.map(x=>({id:x.id,name:x.name,author:x.author,img:x.img,approved:x.approved}));
+      if(tv)webTools=tv.map(x=>({id:x.id,name:x.name,url:x.url,icon:x.icon||'logo.png'}));
+      if(av)announcements=av;
+      if(!ubRealtimeChannel){ubRealtimeChannel=supabaseClient.channel('urbanbuilders-live').on('postgres_changes',{event:'*',schema:'public',table:'ub_builds'},()=>loadCloudData()).on('postgres_changes',{event:'*',schema:'public',table:'ub_servers'},()=>loadCloudData()).on('postgres_changes',{event:'*',schema:'public',table:'ub_tools'},()=>loadCloudData()).on('postgres_changes',{event:'*',schema:'public',table:'ub_announcements'},()=>loadCloudData()).subscribe();}
+      renderServers();renderTools();renderGallery();renderAdminAnnouncements();refreshAdminDashboard();
+      if(isAdmin){
+        const [players,visits]=await Promise.all([supabaseClient.from('ub_players').select('*'),supabaseClient.from('ub_visits').select('day,visited_at').order('visited_at',{ascending:false}).limit(5000)]);
+        if(players.data){playerRecords={};players.data.forEach(x=>{const old=playerRecords[x.nickname];const first=Date.parse(x.first_seen),last=Date.parse(x.last_seen);playerRecords[x.nickname]=old?{firstSeen:Math.min(old.firstSeen,first),lastSeen:Math.max(old.lastSeen,last),visits:old.visits+1}:{firstSeen:first,lastSeen:last,visits:1};});}
+        if(visits.data)visitRecords=visits.data.map(x=>({day:x.day,at:Date.parse(x.visited_at)}));
+        renderAdminPlayers();renderAdminStats();
+      }
+    }
+    // ARRANQUE
+    const savedLang = localStorage.getItem("ub_lang");
+    if (savedLang && i18n[savedLang]) {
+      currentLang = savedLang;
+      document.getElementById("langSelect").value = savedLang;
+    }
+    applyTranslations();
+    renderGallery();
+    renderChat();
+    renderTickets();
+    renderAdminServers(); renderAdminTools(); renderAdminAnnouncements(); refreshAdminMetrics(); renderAdminStats();
+  </script>
+</body>
+</html>
