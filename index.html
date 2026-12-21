@@ -75,10 +75,28 @@
     @media(min-width:768px) { main { max-width:1180px!important; padding-left:28px!important;padding-right:28px!important; } .admin-layout { display:grid;grid-template-columns:220px minmax(0,1fr);gap:16px;align-items:start; } }
     @media(min-width:1024px) { body { padding-bottom:28px!important; } #appBottomNav { position:fixed!important;top:64px;bottom:auto!important;left:0;right:0;width:calc(100% - 32px);border:1px solid #242429;border-radius:14px;margin:10px auto 0;max-width:1124px;z-index:30; } #appBottomNav>div { max-width:none!important;grid-template-columns:repeat(6,minmax(0,1fr)); } main { padding-top:86px!important; } }
     @media(max-width:767px) { main { padding-left:14px!important;padding-right:14px!important; } #appBottomNav { padding-bottom:env(safe-area-inset-bottom); } #chatMessages { max-height:55vh!important;min-height:220px; } }
+
+    .ub-nav-svg{width:27px;height:27px;display:block;image-rendering:pixelated;filter:drop-shadow(0 2px 4px rgba(0,0,0,.28));}
+    #appShell{width:100%;min-height:100vh;}
+    @media(min-width:1024px){
+      body{height:100vh;overflow:hidden!important;padding:0!important;display:flex;justify-content:center;align-items:center;background-color:#050608;background-image:radial-gradient(rgba(250,204,21,.07) 1px,transparent 1px),linear-gradient(145deg,#050608,#101116 55%,#050608);background-size:22px 22px,auto;}
+      #appShell{width:430px;height:min(900px,calc(100vh - 40px));min-height:0;max-height:calc(100vh - 40px);overflow-y:auto;overflow-x:hidden;position:relative;border:1px solid #393a40;border-radius:30px;background:#0b0b0c;box-shadow:0 24px 90px rgba(0,0,0,.72),0 0 0 7px #17191e,0 0 0 8px #34363c;scrollbar-width:thin;scrollbar-color:#444 #111;}
+      #appShell::-webkit-scrollbar{width:5px;}#appShell::-webkit-scrollbar-thumb{background:#45454b;border-radius:9px;}
+      #appShell header{position:sticky;top:0;z-index:45;}
+      #appShell main{max-width:none!important;width:100%;padding:18px 15px 92px!important;}
+      #appShell #appBottomNav{position:sticky!important;top:auto!important;bottom:0!important;left:auto!important;right:auto!important;width:100%!important;max-width:none!important;margin:0!important;border-radius:0!important;border-left:0!important;border-right:0!important;border-bottom:0!important;z-index:40;background:rgba(11,11,12,.97);}
+      #appShell #appBottomNav>div{max-width:none!important;grid-template-columns:repeat(6,minmax(0,1fr));padding-left:3px;padding-right:3px;}
+      #appShell #appBottomNav button{min-width:0;padding-left:0;padding-right:0;}
+      #appShell .mobile-nav-label{font-size:10px;}
+      #appShell .admin-layout{display:block;}
+      #appShell .admin-layout>*{min-width:0;}
+    }
+    @media(max-width:1023px){body{height:auto;overflow-x:hidden!important;overflow-y:auto!important;display:block;}#appShell{width:100%;min-height:100vh;height:auto;max-height:none;overflow:visible;border:0;border-radius:0;box-shadow:none;}}
     @media (display-mode: standalone) { body { padding-top: env(safe-area-inset-top); } }
   </style>
 </head>
 <body>
+  <div id="appShell">
 
   <!-- CABECERA SUPERIOR -->
   <header class="sticky top-0 z-40 bg-[#0b0b0c]/95 backdrop-blur border-b border-[#242429] px-4 py-3">
@@ -439,7 +457,7 @@
   <nav id="appBottomNav" class="fixed bottom-0 left-0 right-0 z-40 bg-[#0b0b0c]/95 backdrop-blur border-t border-[#242429]">
     <div class="max-w-5xl mx-auto grid grid-cols-6 py-2">
       <button onclick="switchTab('home')" id="nav-home" class="flex flex-col items-center gap-0.5 text-amber-400">
-        <span class="pixel-icon"></span>
+        <svg class="ub-nav-svg" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 10L12 2L22 10V22H14V15H10V22H2Z" fill="#facc15"/><path d="M5 11L12 5L19 11V19H16V13H8V19H5Z" fill="#f97316"/><path d="M10 22V15H14V22" fill="#fff1b8"/></svg>
         <span class="text-[10px] font-semibold mobile-nav-label" data-i18n="nav_home">Inicio</span>
       </button>
       <button onclick="switchTab('commands')" id="nav-commands" class="flex flex-col items-center gap-0.5 text-zinc-400">
@@ -447,24 +465,25 @@
         <span class="text-[10px] font-semibold mobile-nav-label" data-i18n="nav_commands">Comandos</span>
       </button>
       <button onclick="switchTab('academy')" id="nav-academy" class="flex flex-col items-center gap-0.5 text-zinc-400">
-        <span class="pixel-icon"></span>
+        <svg class="ub-nav-svg" viewBox="0 0 24 24" aria-hidden="true"><path d="M1 8L12 2L23 8L12 14Z" fill="#facc15"/><path d="M5 11L12 15L19 11V17L12 21L5 17Z" fill="#f97316"/><path d="M21 9V16H23V8Z" fill="#fde68a"/><path d="M9 8L12 6L15 8L12 10Z" fill="#fff1b8"/></svg>
         <span class="text-[10px] font-semibold mobile-nav-label" data-i18n="nav_academy">Academia</span>
       </button>
       <button onclick="switchTab('info')" id="nav-info" class="flex flex-col items-center gap-0.5 text-zinc-400">
-        <span class="pixel-icon"></span>
+        <svg class="ub-nav-svg" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1L15 3L19 3L21 7L23 10L22 14L23 18L19 20L16 23L12 22L8 23L5 20L1 18L2 14L1 10L3 7L5 3L9 3Z" fill="#facc15"/><path d="M10 10H14V18H10Z" fill="#111318"/><path d="M10 6H14V8H10Z" fill="#111318"/><path d="M10 18H14V20H10Z" fill="#f97316"/></svg>
         <span class="text-[10px] font-semibold mobile-nav-label" data-i18n="nav_info">Información</span>
       </button>
       <button onclick="switchTab('community')" id="nav-community" class="flex flex-col items-center gap-0.5 text-zinc-400">
-        <span class="pixel-icon"></span>
+        <svg class="ub-nav-svg" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 2H15V5H18V9H15V12H9V9H6V5H9Z" fill="#facc15"/><path d="M2 8H6V11H8V15H2Z" fill="#f97316"/><path d="M18 8H22V15H16V11H18Z" fill="#f97316"/><path d="M5 16H19V19H22V23H2V19H5Z" fill="#facc15"/><path d="M10 6H14V10H10Z" fill="#fff1b8"/></svg>
         <span class="text-[10px] font-semibold mobile-nav-label" data-i18n="nav_community">Comunidad</span>
       </button>
       <button onclick="switchTab('support')" id="nav-support" class="flex flex-col items-center gap-0.5 text-zinc-400">
-        <span class="pixel-icon"></span>
+        <svg class="ub-nav-svg" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 1H15V5L18 7L21 6L23 11L20 13V16L22 19L18 23L15 20H9L6 23L2 19L4 16V13L1 11L3 6L6 7L9 5Z" fill="#facc15"/><path d="M10 8H14V10H16V14H14V16H10V14H8V10H10Z" fill="#111318"/><path d="M11 10H13V14H11Z" fill="#f97316"/></svg>
         <span class="text-[10px] font-semibold mobile-nav-label" data-i18n="nav_support">Soporte</span>
       </button>
     </div>
   </nav>
 
+  </div><!-- /appShell -->
   <div id="imageLightbox" onclick="closeImageLightbox()"><button aria-label="Cerrar" class="absolute top-5 right-5 text-white text-3xl" onclick="closeImageLightbox()">×</button><img id="lightboxImage" src="" alt="Construcción ampliada" onclick="event.stopPropagation()"/><div id="lightboxCaption" class="absolute bottom-5 left-4 right-4 text-center text-sm text-white"></div></div>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script>
