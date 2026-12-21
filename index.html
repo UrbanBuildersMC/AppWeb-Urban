@@ -154,12 +154,12 @@
           <div class="text-[11px] text-zinc-400" data-i18n="quick_cmd_sub">Guía técnica</div>
         </button>
         <button onclick="switchTab('academy')" class="card p-4 text-center hover:bg-[#1c1c20] transition space-y-1.5">
-          <div class="pixel-icon mx-auto"></div>
+          <svg class="ub-nav-svg" viewBox="0 0 24 24" aria-hidden="true"><path d="M1 8L12 2L23 8L12 14Z" fill="#facc15"/><path d="M5 11L12 15L19 11V17L12 21L5 17Z" fill="#f97316"/><path d="M21 9V16H23V8Z" fill="#fde68a"/><path d="M9 8L12 6L15 8L12 10Z" fill="#fff1b8"/></svg>
           <div class="font-bold text-sm" data-i18n="nav_academy">Academia</div>
           <div class="text-[11px] text-zinc-400" data-i18n="quick_acad_sub">Tutoriales</div>
         </button>
         <button onclick="switchTab('info')" class="card p-4 text-center hover:bg-[#1c1c20] transition space-y-1.5">
-          <div class="pixel-icon mx-auto"></div>
+          <svg class="ub-nav-svg" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 1H15V5L18 7L21 6L23 11L20 13V16L22 19L18 23L15 20H9L6 23L2 19L4 16V13L1 11L3 6L6 7L9 5Z" fill="#facc15"/><path d="M10 8H14V10H16V14H14V16H10V14H8V10H10Z" fill="#111318"/><path d="M11 10H13V14H11Z" fill="#f97316"/></svg>
           <div class="font-bold text-sm" data-i18n="nav_info">Información</div>
           <div class="text-[11px] text-zinc-400" data-i18n="quick_info_sub">Reglamento</div>
         </button>
@@ -937,6 +937,10 @@
           navBtn.classList.toggle("text-zinc-400", name !== tab);
         }
       });
+      if (tab === "commands") {
+        renderCmdCategories();
+        renderCommands();
+      }
       window.scrollTo({ top: 0, behavior: "smooth" });
     }
 
@@ -1336,7 +1340,7 @@
       if(!/^[A-Za-z0-9_]{3,16}$/.test(nick)){alert('Escribe un nickname válido de Minecraft (3 a 16 caracteres, letras, números o guion bajo).');return;}
       currentUser=nick;localStorage.setItem('ub_mc_user',nick);
       const now=Date.now(),old=playerRecords[nick]||{firstSeen:now,visits:0};old.lastSeen=now;old.visits=(old.visits||0)+1;playerRecords[nick]=old;persistPlayers();
-      if(supabaseClient){const {error}=await supabaseClient.from('ub_players').insert({nickname:nick});if(error)console.warn('Registro de jugador:',error.message);await ensureSupportIdentity();}
+      if(supabaseClient){const {error}=await supabaseClient.from('ub_players').insert({nickname:nick});if(error)console.warn('Registro de jugador:',error.message);}
       updateAuthUI();switchTab('home');
     }
     // ADMIN AUTH: email/password followed by mandatory TOTP MFA.
@@ -1505,7 +1509,7 @@
     // Carga herramientas añadidas localmente si existen.
     try{const savedTools=JSON.parse(localStorage.getItem('ub_tools')||'null');if(savedTools)webTools=savedTools;}catch(e){}
     // Sesión administrativa real, si Supabase está configurado.
-    if(supabaseClient){supabaseClient.auth.onAuthStateChange(()=>setTimeout(()=>{checkAdminSession();if(currentUser)ensureSupportIdentity().then(()=>loadSupportTickets());},0));checkAdminSession();loadCloudData();loadChatHistory();connectLiveChat();connectTicketRealtime();if(currentUser)ensureSupportIdentity().then(()=>loadSupportTickets());}
+    if(supabaseClient){supabaseClient.auth.onAuthStateChange(()=>setTimeout(checkAdminSession,0));checkAdminSession();loadCloudData();loadChatHistory();connectLiveChat();}
 
     // Operaciones sincronizadas con Supabase: la base de datos es la fuente principal.
     async function approveBuild(id){
@@ -1600,20 +1604,10 @@
     let ticketRealtimeChannel = null;
     let supportTickets = [];
     let supportTicketMessages = [];
-    async function ensureSupportIdentity(){
-      if(!supabaseClient) return null;
-      let {data:{session}} = await supabaseClient.auth.getSession();
-      if(!session){
-        const {data,error}=await supabaseClient.auth.signInAnonymously();
-        if(error){console.error('Identidad de soporte:',error.message);alert('Para abrir tickets privados, Supabase debe tener habilitado el inicio de sesión anónimo. Pide ayuda al administrador para activarlo.');return null;}
-        session=data.session;
-      }
-      supportUserId=session?.user?.id||null;
-      return supportUserId;
-    }
+    // Los jugadores crean tickets con su nickname de Minecraft; no se crea sesión anónima.
     function currentSupportUid(){return supabaseSession?.user?.id||supportUserId||null;}
     async function loadSupportTickets(){
-      if(!supabaseClient)return;
+      if(!supabaseClient||!isAdmin){renderTickets();return;}
       const {data,error}=await supabaseClient.from('ub_tickets').select('*').order('updated_at',{ascending:false});
       if(error){console.warn('Tickets:',error.message);return;}
       supportTickets=data||[];renderTickets();renderAdminTickets();
@@ -1623,16 +1617,18 @@
       box.innerHTML=supportTickets.map(tk=>`<button onclick="openTicketConversation(${Number(tk.id)},false)" class="card p-3 w-full text-left space-y-1"><div class="flex items-center justify-between gap-2"><b class="text-xs">${escapeHtml(tk.subject)}</b><span class="text-[10px] text-amber-300">${escapeHtml(tk.status)}</span></div><div class="text-[10px] text-zinc-500">Ticket #${tk.id} · ${new Date(tk.created_at).toLocaleDateString()}</div><div class="text-xs text-amber-400">Abrir conversación →</div></button>`).join('')||'<p class="text-xs text-zinc-500">Aún no has abierto tickets.</p>';
     }
     async function submitTicket(e){
-      e.preventDefault();if(!currentUser){switchTab('auth');return;}
+      e.preventDefault();
+      if(!currentUser){switchTab('auth');return;}
       if(!supabaseClient)return alert('No hay conexión con el servidor.');
-      const uid=await ensureSupportIdentity();if(!uid)return;
-      const subject=document.getElementById('ticketSubject').value.trim();const desc=document.getElementById('ticketDesc').value.trim();
+      const subject=document.getElementById('ticketSubject').value.trim();
+      const desc=document.getElementById('ticketDesc').value.trim();
       if(subject.length<3||!desc)return alert('Completa el asunto y la descripción.');
-      const {data:ticket,error}=await supabaseClient.from('ub_tickets').insert({user_id:uid,nickname:currentUser,subject}).select().single();
+      const {data:ticket,error}=await supabaseClient.from('ub_tickets').insert({user_id:null,nickname:currentUser,subject}).select('id,subject,nickname,status,created_at').single();
       if(error)return alert('No se pudo crear el ticket: '+error.message);
-      const {error:msgError}=await supabaseClient.from('ub_ticket_messages').insert({ticket_id:ticket.id,sender_id:uid,sender_name:currentUser,sender_role:'user',message:desc});
-      if(msgError){alert('El ticket se creó, pero no se pudo guardar el primer mensaje: '+msgError.message);}
-      e.target.reset();await loadSupportTickets();openTicketConversation(ticket.id,false);
+      const {error:msgError}=await supabaseClient.from('ub_ticket_messages').insert({ticket_id:ticket.id,sender_id:null,sender_name:currentUser,sender_role:'user',message:desc});
+      if(msgError){alert('El ticket se creó, pero no se pudo guardar la descripción: '+msgError.message);}
+      supportTickets.unshift(ticket);renderTickets();e.target.reset();
+      alert('Tu ticket fue enviado correctamente. El administrador podrá verlo en el panel de Soporte.');
     }
     async function openTicketConversation(id,asAdmin){
       activeTicketId=Number(id);activeTicketIsAdmin=!!asAdmin;
@@ -1655,7 +1651,7 @@
     async function sendTicketReply(e){
       e.preventDefault();if(!activeTicketId)return;
       const input=document.getElementById(activeTicketIsAdmin?'adminTicketReplyInput':'ticketReplyInput');const message=input.value.trim();if(!message)return;
-      let uid=currentSupportUid();if(!uid)uid=await ensureSupportIdentity();if(!uid)return;
+      let uid=currentSupportUid();if(!activeTicketIsAdmin)return alert('Los jugadores envían la solicitud inicial sin autenticación. El administrador responde desde el panel.');if(!uid)return alert('Inicia sesión como administrador para responder.');
       const {error}=await supabaseClient.from('ub_ticket_messages').insert({ticket_id:activeTicketId,sender_id:uid,sender_name:activeTicketIsAdmin?'UrbanBuilders Staff':currentUser,sender_role:activeTicketIsAdmin?'admin':'user',message});
       if(error)return alert('No se pudo enviar: '+error.message);
       input.value='';await loadTicketMessages(activeTicketId);
@@ -1735,7 +1731,7 @@
       if(av)announcements=av;
       if(!ubRealtimeChannel){ubRealtimeChannel=supabaseClient.channel('urbanbuilders-live').on('postgres_changes',{event:'*',schema:'public',table:'ub_builds'},()=>loadCloudData()).on('postgres_changes',{event:'*',schema:'public',table:'ub_servers'},()=>loadCloudData()).on('postgres_changes',{event:'*',schema:'public',table:'ub_tools'},()=>loadCloudData()).on('postgres_changes',{event:'*',schema:'public',table:'ub_announcements'},()=>loadCloudData()).subscribe();}
       renderServers();renderTools();renderGallery();renderAdminAnnouncements();renderServerAnnouncements();refreshAdminDashboard();
-      if(isAdmin){const [players,visits]=await Promise.all([supabaseClient.from('ub_players').select('*'),supabaseClient.from('ub_visits').select('day,visited_at').order('visited_at',{ascending:false}).limit(5000)]);if(players.data){playerRecords={};players.data.forEach(x=>playerRecords[x.nickname]={firstSeen:Date.parse(x.first_seen),lastSeen:Date.parse(x.last_seen),visits:x.visits});}if(visits.data)visitRecords=visits.data.map(x=>({day:x.day,at:Date.parse(x.visited_at)}));renderAdminPlayers();renderAdminStats();await loadSupportTickets();renderChat();renderAdminChat();}
+      if(isAdmin){await loadSupportTickets();const [players,visits]=await Promise.all([supabaseClient.from('ub_players').select('*'),supabaseClient.from('ub_visits').select('day,visited_at').order('visited_at',{ascending:false}).limit(5000)]);if(players.data){playerRecords={};players.data.forEach(x=>playerRecords[x.nickname]={firstSeen:Date.parse(x.first_seen),lastSeen:Date.parse(x.last_seen),visits:x.visits});}if(visits.data)visitRecords=visits.data.map(x=>({day:x.day,at:Date.parse(x.visited_at)}));renderAdminPlayers();renderAdminStats();renderChat();renderAdminChat();}
     }
     async function loadChatHistory(){
       if(!supabaseClient){setChatStatus('Servidor no configurado');renderChat();return;}
