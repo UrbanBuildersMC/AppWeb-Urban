@@ -53,6 +53,28 @@
     #imageLightbox.open { display:flex; }
     #imageLightbox img { max-width:100%; max-height:82vh; object-fit:contain; border-radius:12px; }
     @media(max-width:380px){ .mobile-nav-label{font-size:9px;} .admin-tab{padding:9px 10px;} }
+    /* UrbanBuilders: identidad de bloques, adaptable a cada pantalla */
+    body { background-image: radial-gradient(rgba(250,204,21,.055) 1px, transparent 1px), linear-gradient(145deg,#0b0d10,#101116 55%,#0b0d10); background-size: 22px 22px, auto; }
+    .card { box-shadow: 0 10px 30px rgba(0,0,0,.16); transition: transform .22s ease,border-color .22s ease,box-shadow .22s ease; }
+    .card:hover { border-color:rgba(250,204,21,.22); box-shadow:0 14px 36px rgba(0,0,0,.24); }
+    button,a,input,textarea,select { -webkit-tap-highlight-color:transparent; }
+    button { transition: transform .16s ease,filter .16s ease,background-color .16s ease; }
+    button:active { transform:translateY(1px) scale(.985); }
+    .gold-gradient { box-shadow:0 5px 18px rgba(249,115,22,.14); }
+    .pixel-mark { width:34px;height:34px;display:inline-block;position:relative;flex:none; background:linear-gradient(135deg,#facc15,#f97316); clip-path:polygon(25% 0,75% 0,75% 25%,100% 25%,100% 75%,75% 75%,75% 100%,25% 100%,25% 75%,0 75%,0 25%,25% 25%); }
+    .pixel-icon { width:34px;height:34px;display:grid;place-items:center;border-radius:10px;background:linear-gradient(135deg,rgba(250,204,21,.18),rgba(249,115,22,.12));border:1px solid rgba(250,204,21,.2); }
+    .pixel-icon:before { content:""; width:14px;height:14px;background:#fbbf24;box-shadow:5px 0 #f97316,0 5px #f97316; image-rendering:pixelated; }
+    .auth-hero { background:radial-gradient(circle at 80% 15%,rgba(250,204,21,.17),transparent 34%),linear-gradient(145deg,#1b1c20,#101115); }
+    .minecraft-input { background:#090b0e;border:1px solid #34363d;border-radius:10px;padding:14px 15px;width:100%;color:#f4f4f5;outline:none; }
+    .minecraft-input:focus { border-color:#facc15;box-shadow:0 0 0 3px rgba(250,204,21,.1); }
+    .online-dot { width:8px;height:8px;border-radius:50%;background:#4ade80;box-shadow:0 0 12px #4ade80;display:inline-block; }
+    .message-enter { animation:messageIn .24s ease both; }
+    @keyframes messageIn { from { opacity:0;transform:translateY(7px) } to { opacity:1;transform:translateY(0) } }
+    @keyframes softGlow { 0%,100%{box-shadow:0 0 0 rgba(250,204,21,0)} 50%{box-shadow:0 0 26px rgba(250,204,21,.09)} }
+    .auth-hero { animation:softGlow 6s ease-in-out infinite; }
+    @media(min-width:768px) { main { max-width:1180px!important; padding-left:28px!important;padding-right:28px!important; } .admin-layout { display:grid;grid-template-columns:220px minmax(0,1fr);gap:16px;align-items:start; } }
+    @media(min-width:1024px) { body { padding-bottom:28px!important; } #appBottomNav { position:fixed!important;top:64px;bottom:auto!important;left:0;right:0;width:calc(100% - 32px);border:1px solid #242429;border-radius:14px;margin:10px auto 0;max-width:1124px;z-index:30; } #appBottomNav>div { max-width:none!important;grid-template-columns:repeat(6,minmax(0,1fr)); } main { padding-top:86px!important; } }
+    @media(max-width:767px) { main { padding-left:14px!important;padding-right:14px!important; } #appBottomNav { padding-bottom:env(safe-area-inset-bottom); } #chatMessages { max-height:55vh!important;min-height:220px; } }
     @media (display-mode: standalone) { body { padding-top: env(safe-area-inset-top); } }
   </style>
 </head>
@@ -84,7 +106,7 @@
   </header>
 
   <!-- CONTENIDO PRINCIPAL -->
-  <main class="max-w-5xl mx-auto px-4 py-5 space-y-6">
+  <main class="max-w-7xl mx-auto px-4 py-5 space-y-6">
 
     <!-- 1. INICIO -->
     <section id="tab-home" class="space-y-6">
@@ -113,12 +135,12 @@
           <div class="text-[11px] text-zinc-400" data-i18n="quick_cmd_sub">Guía técnica</div>
         </button>
         <button onclick="switchTab('academy')" class="card p-4 text-center hover:bg-[#1c1c20] transition space-y-1.5">
-          <div class="w-10 h-10 mx-auto rounded-xl bg-orange-500/15 text-orange-400 flex items-center justify-center text-lg">🎓</div>
+          <div class="pixel-icon mx-auto"></div>
           <div class="font-bold text-sm" data-i18n="nav_academy">Academia</div>
           <div class="text-[11px] text-zinc-400" data-i18n="quick_acad_sub">Tutoriales</div>
         </button>
         <button onclick="switchTab('info')" class="card p-4 text-center hover:bg-[#1c1c20] transition space-y-1.5">
-          <div class="w-10 h-10 mx-auto rounded-xl bg-yellow-500/15 text-yellow-400 flex items-center justify-center text-lg">📜</div>
+          <div class="pixel-icon mx-auto"></div>
           <div class="font-bold text-sm" data-i18n="nav_info">Información</div>
           <div class="text-[11px] text-zinc-400" data-i18n="quick_info_sub">Reglamento</div>
         </button>
@@ -141,7 +163,7 @@
 
       <!-- DONAR -->
       <div class="card p-6 text-center space-y-3 border-amber-500/30">
-        <div class="w-11 h-11 mx-auto rounded-full bg-amber-500/15 text-amber-400 flex items-center justify-center text-xl">💛</div>
+        <div class="pixel-mark mx-auto"></div>
         <h3 class="font-bold text-lg" data-i18n="donate_title">Apoya el Proyecto</h3>
         <p class="text-xs sm:text-sm text-zinc-400 max-w-md mx-auto" data-i18n="donate_desc">Lo recaudado será destinado a futuras actualizaciones y mejoras de la App Web.</p>
         <a href="https://www.paypal.com/paypalme/felipeyt141" target="_blank" rel="noopener" class="inline-flex items-center justify-center gap-2 gold-gradient text-black font-bold text-sm px-8 py-3 rounded-xl hover:opacity-90 transition w-full sm:w-auto" data-i18n="donate_btn">
@@ -302,11 +324,11 @@
       <div id="supportChatPane" class="card p-4 space-y-3">
         <div class="flex items-center justify-between border-b border-[#242429] pb-2">
           <div class="font-bold text-sm" data-i18n="chat_header">Chat de la Comunidad</div>
-          <span class="text-[11px] text-emerald-400">● En vivo</span>
+          <span id="chatConnectionState" class="text-[11px] text-zinc-400 flex items-center gap-2"><span class="w-2 h-2 rounded-full bg-zinc-500"></span> Conectando…</span>
         </div>
-        <div id="chatMessages" class="space-y-3 max-h-80 overflow-y-auto pr-1"></div>
+        <div id="chatMessages" aria-live="polite" class="space-y-3 max-h-80 min-h-[220px] overflow-y-auto pr-1"></div>
         <form onsubmit="sendChatMessage(event)" class="flex gap-2 pt-2 border-t border-[#242429]">
-          <input id="chatInput" type="text" data-i18n-placeholder="chat_ph" placeholder="Escribe un mensaje..." class="flex-1 bg-[#0f0f12] border border-[#242429] rounded-lg px-3 py-2 text-sm outline-none focus:border-amber-400" />
+          <input id="chatInput" type="text" maxlength="500" autocomplete="off" data-i18n-placeholder="chat_ph" placeholder="Escribe un mensaje..." class="flex-1 minecraft-input" />
           <button type="submit" class="gold-gradient text-black font-bold text-xs px-4 py-2 rounded-lg" data-i18n="btn_send">Enviar</button>
         </form>
       </div>
@@ -325,7 +347,7 @@
 
     <!-- 7. LOGIN / ADMIN PANEL -->
     <section id="tab-auth" class="hidden space-y-5">
-      <div class="max-w-md mx-auto card p-6 space-y-5">
+      <div class="max-w-xl mx-auto card auth-hero p-5 sm:p-7 space-y-5 relative overflow-hidden">
         <div class="text-center space-y-2">
           <img src="logo.png" alt="UrbanBuilders Logo" class="w-16 h-16 mx-auto object-contain" />
           <h2 class="text-xl font-extrabold gold-text">UrbanBuilders</h2>
@@ -339,15 +361,24 @@
 
         <!-- LOGIN MINECRAFT -->
         <div id="authMcPane" class="space-y-4">
-          <div class="flex items-center gap-3 p-3 rounded-xl bg-[#0f0f12] border border-[#242429]">
-            <img id="mcHeadPreview" src="https://mc-heads.net/avatar/Steve/48" alt="Skin" class="w-12 h-12 rounded-lg border border-amber-500/30" />
-            <div class="text-xs">
-              <div id="mcNamePreview" class="font-bold text-zinc-200">Steve</div>
-              <div class="text-zinc-500" data-i18n="login_java_hint">Minecraft Java Edition</div>
+          <div class="rounded-xl border border-amber-500/20 bg-black/25 p-4 space-y-3">
+            <div class="flex items-center justify-between gap-2"><div class="text-[10px] uppercase tracking-[.2em] font-bold text-amber-400">Perfil de jugador</div><span class="text-[10px] text-zinc-500">Minecraft Java</span></div>
+            <div class="flex items-center gap-3">
+              <img id="mcHeadPreview" src="https://mc-heads.net/avatar/Steve/64" alt="Cabeza de Minecraft" class="w-16 h-16 rounded-lg border-2 border-amber-400/50 bg-[#101115] shadow-lg" />
+              <div class="min-w-0 flex-1"><div id="mcNamePreview" class="font-extrabold text-lg text-white truncate">Steve</div><div id="mcProfileHint" class="text-xs text-zinc-400 mt-1">Introduce tu nickname para entrar a la comunidad.</div></div>
             </div>
           </div>
-          <input id="mcNickInput" type="text" oninput="previewMcSkin(this.value)" placeholder="TuNick" class="w-full bg-[#0f0f12] border border-[#242429] rounded-xl px-4 py-3 text-sm outline-none focus:border-amber-400" />
-          <button onclick="loginMinecraft()" class="w-full gold-gradient text-black font-bold text-sm py-3 rounded-xl hover:opacity-90 transition" data-i18n="login_enter_btn">Entrar a la Academia</button>
+          <div id="mcLoginFields" class="space-y-3">
+            <label for="mcNickInput" class="block text-xs font-semibold text-zinc-300">Nombre de usuario de Minecraft</label>
+            <input id="mcNickInput" type="text" maxlength="16" autocomplete="off" autocapitalize="off" spellcheck="false" oninput="previewMcSkin(this.value)" placeholder="Ej. ElFelipeB3" class="minecraft-input" />
+            <p class="text-[11px] text-zinc-500 leading-relaxed">Usa tu nombre de jugador. No solicitamos contraseñas ni datos de tu cuenta Microsoft.</p>
+            <button onclick="loginMinecraft()" class="w-full gold-gradient text-black font-extrabold text-sm py-3.5 rounded-xl hover:brightness-110 transition" data-i18n="login_enter_btn">Entrar a la Academia</button>
+          </div>
+          <div id="mcLoggedActions" class="hidden space-y-2">
+            <div class="flex items-center gap-2 text-xs text-emerald-300"><span class="online-dot"></span> Sesión de jugador activa en este dispositivo</div>
+            <button onclick="logoutMinecraft()" class="w-full py-3 rounded-xl border border-red-500/35 bg-red-500/10 text-red-300 font-bold text-sm hover:bg-red-500/15">Salir de mi cuenta</button>
+          </div>
+          <button id="mcCancelBtn" onclick="logoutMinecraft()" class="w-full text-xs text-zinc-500 hover:text-zinc-200 py-2">Continuar sin iniciar sesión</button>
         </div>
 
         <!-- LOGIN ADMIN (GOOGLE) -->
@@ -362,7 +393,7 @@
       <div id="adminDashboard" class="hidden space-y-4">
         <div class="card p-4 space-y-3">
           <div class="flex items-center justify-between gap-2">
-            <div class="flex items-center gap-3"><div class="w-10 h-10 rounded-xl bg-amber-500/15 text-amber-400 flex items-center justify-center">🛡️</div><div><h3 class="font-extrabold text-lg gold-text">Panel de Admin</h3><p id="adminIdentity" class="text-xs text-zinc-400">UrbanBuilders</p></div></div>
+            <div class="flex items-center gap-3"><div class="pixel-mark"></div><div><h3 class="font-extrabold text-lg gold-text">Panel de Admin</h3><p id="adminIdentity" class="text-xs text-zinc-400">UrbanBuilders</p></div></div>
             <button onclick="logoutAdmin()" class="text-xs px-3 py-2 rounded-lg bg-red-500/15 text-red-400 border border-red-500/30">Salir</button>
           </div>
           <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
@@ -371,13 +402,13 @@
             <div class="metric"><div class="text-[10px] text-zinc-400">Servidores</div><div id="metricServers" class="text-2xl font-extrabold text-amber-400">0</div></div>
             <div class="metric"><div class="text-[10px] text-zinc-400">Herramientas</div><div id="metricTools" class="text-2xl font-extrabold text-amber-400">0</div></div>
           </div>
-          <div id="backendNotice" class="rounded-lg border border-amber-500/30 bg-amber-500/10 p-3 text-xs text-amber-200">Modo local: los cambios solo se guardan en este navegador. Configura Supabase para compartir datos y habilitar administración segura.</div>
+          <div id="backendNotice" class="rounded-lg border border-amber-500/30 bg-amber-500/10 p-3 text-xs text-amber-200">Conectando con la base de datos de UrbanBuilders…</div>
         </div>
         <div class="flex gap-2 overflow-x-auto no-scrollbar pb-1">
           <button class="admin-tab active" data-admin-tab="gallery" onclick="switchAdminTab('gallery')">▧ Galería</button>
           <button class="admin-tab" data-admin-tab="servers" onclick="switchAdminTab('servers')">▣ Servidores</button>
-          <button class="admin-tab" data-admin-tab="tools" onclick="switchAdminTab('tools')">⚒ Herramientas</button>
-          <button class="admin-tab" data-admin-tab="players" onclick="switchAdminTab('players')">♙ Jugadores</button>
+          <button class="admin-tab" data-admin-tab="tools" onclick="switchAdminTab('tools')">Herramientas</button>
+          <button class="admin-tab" data-admin-tab="players" onclick="switchAdminTab('players')">Jugadores</button>
           <button class="admin-tab" data-admin-tab="stats" onclick="switchAdminTab('stats')">▥ Estadísticas</button>
           <button class="admin-tab" data-admin-tab="news" onclick="switchAdminTab('news')">◉ Anuncios</button>
         </div>
@@ -405,10 +436,10 @@
   </main>
 
   <!-- NAVEGACIÓN INFERIOR -->
-  <nav class="fixed bottom-0 left-0 right-0 z-40 bg-[#0b0b0c]/95 backdrop-blur border-t border-[#242429]">
+  <nav id="appBottomNav" class="fixed bottom-0 left-0 right-0 z-40 bg-[#0b0b0c]/95 backdrop-blur border-t border-[#242429]">
     <div class="max-w-5xl mx-auto grid grid-cols-6 py-2">
       <button onclick="switchTab('home')" id="nav-home" class="flex flex-col items-center gap-0.5 text-amber-400">
-        <span class="text-base">🏠</span>
+        <span class="pixel-icon"></span>
         <span class="text-[10px] font-semibold mobile-nav-label" data-i18n="nav_home">Inicio</span>
       </button>
       <button onclick="switchTab('commands')" id="nav-commands" class="flex flex-col items-center gap-0.5 text-zinc-400">
@@ -416,19 +447,19 @@
         <span class="text-[10px] font-semibold mobile-nav-label" data-i18n="nav_commands">Comandos</span>
       </button>
       <button onclick="switchTab('academy')" id="nav-academy" class="flex flex-col items-center gap-0.5 text-zinc-400">
-        <span class="text-base">🎓</span>
+        <span class="pixel-icon"></span>
         <span class="text-[10px] font-semibold mobile-nav-label" data-i18n="nav_academy">Academia</span>
       </button>
       <button onclick="switchTab('info')" id="nav-info" class="flex flex-col items-center gap-0.5 text-zinc-400">
-        <span class="text-base">📜</span>
+        <span class="pixel-icon"></span>
         <span class="text-[10px] font-semibold mobile-nav-label" data-i18n="nav_info">Información</span>
       </button>
       <button onclick="switchTab('community')" id="nav-community" class="flex flex-col items-center gap-0.5 text-zinc-400">
-        <span class="text-base">🖼️</span>
+        <span class="pixel-icon"></span>
         <span class="text-[10px] font-semibold mobile-nav-label" data-i18n="nav_community">Comunidad</span>
       </button>
       <button onclick="switchTab('support')" id="nav-support" class="flex flex-col items-center gap-0.5 text-zinc-400">
-        <span class="text-base">💬</span>
+        <span class="pixel-icon"></span>
         <span class="text-[10px] font-semibold mobile-nav-label" data-i18n="nav_support">Soporte</span>
       </button>
     </div>
@@ -808,9 +839,6 @@
     let builds = JSON.parse(localStorage.getItem("ub_builds") || JSON.stringify([
       { id: 1, name: "Catedral Gótica", author: "ElFelipeB3", img: "https://images.unsplash.com/photo-1518709268805-4e9042af9f23?w=800&auto=format&fit=crop", approved: true }
     ]));
-    let chatMsgs = JSON.parse(localStorage.getItem("ub_chat") || JSON.stringify([
-      { user: "ElFelipeB3", text: "Bienvenidos al chat en vivo de UrbanBuilders.", staff: true }
-    ]));
     let tickets = JSON.parse(localStorage.getItem("ub_tickets") || "[]");
 
     // INICIALIZACIÓN
@@ -1023,27 +1051,51 @@
       document.getElementById("subTabTicketsBtn").className = pane === "tickets" ? "py-2 rounded-lg text-xs font-bold bg-[#242429] text-amber-400" : "py-2 rounded-lg text-xs font-bold text-zinc-400";
     }
 
-    function renderChat() {
-      document.getElementById("chatMessages").innerHTML = chatMsgs.map(m => `
-        <div class="flex items-start gap-2.5">
-          <img src="https://mc-heads.net/avatar/${encodeURIComponent(m.user)}/32" class="w-8 h-8 rounded-md" />
-          <div class="bg-[#0f0f12] border border-[#242429] rounded-xl px-3 py-2 text-xs flex-1">
-            <div class="font-bold ${m.staff ? 'text-amber-400' : 'text-zinc-200'}">${m.user}</div>
-            <div class="text-zinc-300 mt-0.5">${m.text}</div>
-          </div>
-        </div>
-      `).join("");
+    let chatChannel = null;
+    let chatMsgs = [];
+    let chatLoading = false;
+    function setChatStatus(label,online=false){
+      const el=document.getElementById('chatConnectionState'); if(!el)return;
+      el.innerHTML=`<span class="w-2 h-2 rounded-full ${online?'bg-emerald-400 shadow-[0_0_10px_#4ade80]':'bg-amber-400'}"></span>${escapeHtml(label)}`;
+      el.className=`text-[11px] ${online?'text-emerald-300':'text-amber-300'} flex items-center gap-2`;
     }
-
-    function sendChatMessage(e) {
-      e.preventDefault();
-      if (!currentUser) return switchTab("auth");
-      const input = document.getElementById("chatInput");
-      if (!input.value.trim()) return;
-      chatMsgs.push({ user: currentUser, text: input.value.trim(), staff: isAdmin });
-      localStorage.setItem("ub_chat", JSON.stringify(chatMsgs));
-      input.value = "";
-      renderChat();
+    function renderChat(){
+      const box=document.getElementById('chatMessages'); if(!box)return;
+      if(!chatMsgs.length){box.innerHTML='<div class="h-full min-h-[180px] grid place-items-center text-center text-xs text-zinc-500">Todavía no hay mensajes. Abre la conversación.</div>';return;}
+      box.innerHTML=chatMsgs.map(m=>`<div class="flex items-start gap-2.5 message-enter"><img src="https://mc-heads.net/avatar/${encodeURIComponent(m.nickname||m.user||'Steve')}/40" class="w-9 h-9 rounded-md border border-[#34363d] bg-[#101115]" alt="Avatar de ${escapeHtml(m.nickname||m.user)}"/><div class="bg-[#0f1115] border border-[#282b32] rounded-xl px-3 py-2 text-xs flex-1 min-w-0"><div class="flex items-center justify-between gap-2"><span class="font-bold text-amber-300 truncate">${escapeHtml(m.nickname||m.user||'Jugador')}</span><time class="text-[10px] text-zinc-600 shrink-0">${m.created_at?new Date(m.created_at).toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'}):''}</time></div><div class="text-zinc-200 mt-1 whitespace-pre-wrap break-words">${escapeHtml(m.message||m.text||'')}</div></div></div>`).join('');
+      box.scrollTop=box.scrollHeight;
+    }
+    async function loadChatHistory(){
+      if(!supabaseClient){setChatStatus('Servidor no configurado');renderChat();return;}
+      chatLoading=true;setChatStatus('Cargando conversación');
+      const {data,error}=await supabaseClient.from('ub_chat_messages').select('id,nickname,message,created_at').order('created_at',{ascending:true}).limit(100);
+      chatLoading=false;
+      if(error){setChatStatus('No se pudo conectar');console.error('Chat history:',error.message);renderChat();return;}
+      chatMsgs=data||[];renderChat();setChatStatus('Chat conectado',true);
+    }
+    function connectLiveChat(){
+      if(!supabaseClient)return;
+      if(chatChannel){supabaseClient.removeChannel(chatChannel);chatChannel=null;}
+      chatChannel=supabaseClient.channel('urbanbuilders-community-chat')
+        .on('postgres_changes',{event:'INSERT',schema:'public',table:'ub_chat_messages'},payload=>{
+          const m=payload.new;if(!m||chatMsgs.some(x=>x.id===m.id))return;
+          chatMsgs.push(m);if(chatMsgs.length>100)chatMsgs=chatMsgs.slice(-100);renderChat();
+        })
+        .subscribe(status=>{
+          if(status==='SUBSCRIBED'){setChatStatus('En vivo',true);}
+          else if(status==='CHANNEL_ERROR'||status==='TIMED_OUT'||status==='CLOSED'){setChatStatus('Reconectando');}
+        });
+    }
+    async function sendChatMessage(e){
+      e.preventDefault();if(!currentUser){switchTab('auth');return;}
+      const input=document.getElementById('chatInput');const message=input.value.trim();
+      if(!message||message.length>500)return;
+      if(!supabaseClient){setChatStatus('Servidor no disponible');alert('El chat necesita conexión con Supabase.');return;}
+      const sendBtn=e.submitter||e.target.querySelector('button[type="submit"]');if(sendBtn)sendBtn.disabled=true;
+      const {error}=await supabaseClient.from('ub_chat_messages').insert({nickname:currentUser,message});
+      if(sendBtn)sendBtn.disabled=false;
+      if(error){alert('No se pudo enviar el mensaje: '+error.message);return;}
+      input.value='';
     }
 
     function renderTickets() {
@@ -1222,45 +1274,57 @@
       currentUser=''; localStorage.removeItem('ub_mc_user'); updateAuthUI(); switchTab('home');
     }
     function updateAuthUI(){
-      const name=currentUser || t('btn_login');
-      document.getElementById('authHeaderText').textContent=name;
-      const head=document.getElementById('authHeaderHead');
-      head.classList.toggle('hidden',!currentUser);
-      if(currentUser) head.src=`https://mc-heads.net/avatar/${encodeURIComponent(currentUser)}/32`;
-      document.getElementById('authHeaderBtn').onclick=currentUser ? logoutMinecraft : ()=>switchTab('auth');
-      document.getElementById('authHeaderBtn').title=currentUser?'Cerrar sesión':'Iniciar sesión';
+      const name=currentUser||t('btn_login');document.getElementById('authHeaderText').textContent=name;
+      const head=document.getElementById('authHeaderHead');head.classList.toggle('hidden',!currentUser);
+      if(currentUser)head.src=`https://mc-heads.net/avatar/${encodeURIComponent(currentUser)}/32`;
+      document.getElementById('authHeaderBtn').onclick=currentUser?()=>switchTab('auth'):()=>switchTab('auth');
+      document.getElementById('authHeaderBtn').title=currentUser?'Ver perfil / salir':'Iniciar sesión';
       document.getElementById('commAuthNotice').classList.toggle('hidden',!!currentUser);
       document.getElementById('commSubmitForm').classList.toggle('hidden',!currentUser);
+      const fields=document.getElementById('mcLoginFields'),actions=document.getElementById('mcLoggedActions'),cancel=document.getElementById('mcCancelBtn');
+      if(fields)fields.classList.toggle('hidden',!!currentUser);if(actions)actions.classList.toggle('hidden',!currentUser);if(cancel)cancel.classList.toggle('hidden',!!currentUser);
+      const hint=document.getElementById('mcProfileHint');if(hint)hint.textContent=currentUser?'Sesión iniciada. Tu cabeza y nickname se mostrarán en la comunidad.':'Introduce tu nickname para entrar a la comunidad.';
+      if(currentUser){document.getElementById('mcNamePreview').textContent=currentUser;document.getElementById('mcHeadPreview').src=`https://mc-heads.net/avatar/${encodeURIComponent(currentUser)}/64`;}
+      else {document.getElementById('mcNamePreview').textContent='Sin iniciar sesión';document.getElementById('mcHeadPreview').src='https://mc-heads.net/avatar/Steve/64';}
     }
     async function loginMinecraft(){
       const nick=document.getElementById('mcNickInput').value.trim();
-      if(!/^[A-Za-z0-9_]{3,16}$/.test(nick)){ alert('Introduce un nickname válido de Minecraft (3 a 16 caracteres).'); return; }
-      currentUser=nick; localStorage.setItem('ub_mc_user',nick);
-      const now=Date.now(); const old=playerRecords[nick]||{firstSeen:now,visits:0};
-      old.lastSeen=now; old.visits=(old.visits||0)+1; playerRecords[nick]=old; persistPlayers();
-      if(supabaseClient){const {error}=await supabaseClient.from('ub_players').insert({nickname:nick});if(error)console.warn('No se pudo registrar jugador:',error.message);}
-      updateAuthUI(); switchTab('home');
+      if(!/^[A-Za-z0-9_]{3,16}$/.test(nick)){alert('Escribe un nickname válido de Minecraft (3 a 16 caracteres, letras, números o guion bajo).');return;}
+      currentUser=nick;localStorage.setItem('ub_mc_user',nick);
+      const now=Date.now(),old=playerRecords[nick]||{firstSeen:now,visits:0};old.lastSeen=now;old.visits=(old.visits||0)+1;playerRecords[nick]=old;persistPlayers();
+      if(supabaseClient){const {error}=await supabaseClient.from('ub_players').insert({nickname:nick});if(error)console.warn('Registro de jugador:',error.message);}
+      updateAuthUI();switchTab('home');
     }
     async function loginAdminGoogle(){
       const msg=document.getElementById('adminAuthMsg');
-      if(!supabaseClient){msg.textContent='Primero configura Supabase y activa Google en Authentication. No se permite entrar con solo escribir un correo.';return;}
-      const {error}=await supabaseClient.auth.signInWithOAuth({provider:'google',options:{redirectTo:location.href}});
-      if(error) msg.textContent=error.message;
+      if(!supabaseClient){msg.textContent='No se pudo iniciar: falta la conexión con Supabase.';return;}
+      msg.textContent='Conectando con Google…';
+      const {error}=await supabaseClient.auth.signInWithOAuth({provider:'google',options:{redirectTo:location.origin+location.pathname}});
+      if(error)msg.textContent='Google no está configurado o rechazó el acceso: '+error.message;
     }
-    async function logoutAdmin(){
-      if(supabaseClient) await supabaseClient.auth.signOut();
-      isAdmin=false; supabaseSession=null; document.getElementById('adminDashboard').classList.add('hidden');
-      document.getElementById('adminAuthMsg').textContent='Sesión administrativa cerrada.';
-    }
+    async function logoutAdmin(){if(supabaseClient)await supabaseClient.auth.signOut();isAdmin=false;supabaseSession=null;document.getElementById('adminDashboard').classList.add('hidden');document.getElementById('adminAuthMsg').textContent='Sesión administrativa cerrada.';}
     async function checkAdminSession(){
-      if(!supabaseClient) return;
-      const {data:{session}}=await supabaseClient.auth.getSession(); supabaseSession=session;
-      if(!session) return;
+      if(!supabaseClient)return;
+      const {data:{session},error:sessionError}=await supabaseClient.auth.getSession();supabaseSession=session;
+      if(sessionError){document.getElementById('adminAuthMsg').textContent='No se pudo leer la sesión: '+sessionError.message;return;}
+      if(!session){isAdmin=false;document.getElementById('adminDashboard').classList.add('hidden');return;}
+      const msg=document.getElementById('adminAuthMsg');
       const {data:profile,error}=await supabaseClient.from('profiles').select('role').eq('id',session.user.id).maybeSingle();
-      if(!error && profile?.role==='admin'){
-        isAdmin=true; document.getElementById('adminIdentity').textContent=session.user.email||'Administrador';
-        document.getElementById('adminDashboard').classList.remove('hidden'); await loadCloudData(); refreshAdminDashboard();
-      } else { document.getElementById('adminAuthMsg').textContent='Tu cuenta no tiene permisos de administrador.'; await supabaseClient.auth.signOut(); }
+      if(error){msg.textContent='No se pudo comprobar el perfil en Supabase: '+error.message;return;}
+      if(!profile){
+        const {error:insertError}=await supabaseClient.from('profiles').insert({id:session.user.id,email:session.user.email,role:'user'});
+        if(insertError){msg.textContent='No se pudo crear tu perfil. Revisa la política de profiles: '+insertError.message;return;}
+        msg.textContent='Tu cuenta ya inició sesión, pero todavía no tiene rol de administrador. Pide que asignen role=admin en Supabase.';
+        await supabaseClient.auth.signOut();return;
+      }
+      if(profile.role==='admin'){
+        isAdmin=true;msg.textContent='';document.getElementById('adminIdentity').textContent=session.user.email||'Administrador';
+        document.getElementById('adminDashboard').classList.remove('hidden');await loadCloudData();refreshAdminDashboard();
+      }else{
+        isAdmin=false;document.getElementById('adminDashboard').classList.add('hidden');
+        msg.textContent='Google funciona, pero '+(session.user.email||'esta cuenta')+' aún no está autorizada como administrador. En Supabase asigna role = admin en public.profiles.';
+        await supabaseClient.auth.signOut();
+      }
     }
     function switchAdminTab(tab){
       document.querySelectorAll('.admin-tab[data-admin-tab]').forEach(b=>b.classList.toggle('active',b.dataset.adminTab===tab));
@@ -1292,7 +1356,7 @@
       document.getElementById('metricPending').textContent=builds.filter(b=>!b.approved).length;
       document.getElementById('metricServers').textContent=servers.length;
       document.getElementById('metricTools').textContent=webTools.length;
-      document.getElementById('backendNotice').textContent=backendReady?'Supabase configurado. Verifica también las políticas RLS del archivo SQL.':'Modo local: los cambios solo se guardan en este navegador. Configura Supabase para compartir datos y habilitar administración segura.';
+      document.getElementById('backendNotice').textContent=backendReady?'Supabase configurado. Verifica también las políticas RLS del archivo SQL.':'Conectando con la base de datos de UrbanBuilders…';
     }
     function renderAdminServers(){document.getElementById('adminServersList').innerHTML=servers.map((s,i)=>`<div class="flex items-center justify-between gap-2 bg-[#141416] p-3 rounded-lg"><div class="min-w-0"><b class="text-sm">${escapeHtml(s.name)}</b><div class="text-xs text-zinc-400">${escapeHtml(s.ip)}</div></div><div class="flex gap-2"><button onclick="editServer(${i})" class="text-amber-400 px-2">Editar</button><button onclick="removeServer(${i})" class="text-red-400 px-2">Eliminar</button></div></div>`).join('')||'<p class="text-xs text-zinc-500">No hay servidores.</p>';}
     function renderAdminTools(){document.getElementById('adminToolsList').innerHTML=webTools.map((x,i)=>`<div class="flex items-center justify-between gap-2 bg-[#141416] p-3 rounded-lg"><div class="min-w-0"><b class="text-sm">${escapeHtml(x.name)}</b><div class="text-xs text-zinc-400 truncate">${escapeHtml(x.url)}</div></div><div class="flex gap-2"><button onclick="editWebTool(${i})" class="text-amber-400 px-2">Editar</button><button onclick="removeWebTool(${i})" class="text-red-400 px-2">Eliminar</button></div></div>`).join('')||'<p class="text-xs text-zinc-500">No hay herramientas.</p>';}
@@ -1314,7 +1378,7 @@
     // Carga herramientas añadidas localmente si existen.
     try{const savedTools=JSON.parse(localStorage.getItem('ub_tools')||'null');if(savedTools)webTools=savedTools;}catch(e){}
     // Sesión administrativa real, si Supabase está configurado.
-    if(supabaseClient){supabaseClient.auth.onAuthStateChange(()=>setTimeout(checkAdminSession,0));checkAdminSession();loadCloudData();}
+    if(supabaseClient){supabaseClient.auth.onAuthStateChange(()=>setTimeout(checkAdminSession,0));checkAdminSession();loadCloudData();loadChatHistory();connectLiveChat();}
 
     // Operaciones sincronizadas con Supabase: la base de datos es la fuente principal.
     async function approveBuild(id){
@@ -1400,6 +1464,7 @@
         renderAdminPlayers();renderAdminStats();
       }
     }
+    document.addEventListener('visibilitychange',()=>{if(!document.hidden&&supabaseClient){loadChatHistory();}});
     // ARRANQUE
     const savedLang = localStorage.getItem("ub_lang");
     if (savedLang && i18n[savedLang]) {
@@ -1408,6 +1473,7 @@
     }
     applyTranslations();
     renderGallery();
+    updateAuthUI();
     renderChat();
     renderTickets();
     renderAdminServers(); renderAdminTools(); renderAdminAnnouncements(); refreshAdminMetrics(); renderAdminStats();
