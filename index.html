@@ -416,6 +416,7 @@
             <div class="text-sm font-bold text-zinc-100">Configura tu verificación en dos pasos</div>
             <p class="text-xs text-zinc-400">Escanea este código QR con Google Authenticator, Microsoft Authenticator o 1Password.</p>
             <div class="mx-auto w-52 h-52 rounded-xl bg-white p-3 flex items-center justify-center"><img id="adminMfaQr" alt="Código QR para configurar el autenticador" class="max-w-full max-h-full" /></div>
+            <div class="text-left rounded-xl border border-zinc-700 bg-zinc-900 p-3"><p class="text-[11px] text-zinc-400 mb-1">Si no puedes escanear el QR, introduce esta clave manualmente en tu autenticador:</p><code id="adminMfaSecret" class="block break-all text-xs text-amber-300 select-all">Se mostrará aquí al generar el código.</code></div>
             <p class="text-[10px] text-zinc-500">Guarda la cuenta en tu autenticador. No compartas este código QR ni el secreto con nadie.</p>
             <label for="adminMfaEnrollCode" class="block text-left text-xs font-semibold text-zinc-300">Código de 6 dígitos</label>
             <input id="adminMfaEnrollCode" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="000000" class="minecraft-input text-center tracking-[.45em] text-lg" />
@@ -1363,12 +1364,24 @@
         showAdminAuthPane('adminMfaChallengePane');
         setAdminAuthMessage('Contraseña correcta. Falta confirmar el código de tu autenticador.');
       }else{
+        // A previous interrupted setup leaves an unverified factor behind.
+        // Remove it before creating a fresh QR; otherwise Supabase rejects the same friendly name.
+        for(const pending of (factors.totp||[]).filter(f=>f.status!=='verified')){
+          const {error:removeError}=await supabaseClient.auth.mfa.unenroll({factorId:pending.id});
+          if(removeError)throw new Error('Hay una configuración MFA anterior incompleta y no se pudo reiniciar: '+removeError.message);
+        }
         const {data:enrollment,error:enrollError}=await supabaseClient.auth.mfa.enroll({factorType:'totp',friendlyName:'UrbanBuilders — Administrador'});
         if(enrollError)throw enrollError;
         adminEnrollFactorId=enrollment.id;
-        document.getElementById('adminMfaQr').src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(enrollment.totp.qr_code);
+        // Supabase already returns qr_code as an SVG data URL. Do not wrap/encode it a second time.
+        const qr=enrollment.totp.qr_code;
+        const qrImage=document.getElementById('adminMfaQr');
+        qrImage.onerror=()=>{qrImage.style.display='none';setAdminAuthMessage('No se pudo mostrar el QR. Usa la clave manual que aparece debajo.',true);};
+        qrImage.onload=()=>{qrImage.style.display='block';};
+        qrImage.src=qr;
+        document.getElementById('adminMfaSecret').textContent=enrollment.totp.secret;
         showAdminAuthPane('adminMfaEnrollPane');
-        setAdminAuthMessage('Escanea el QR y confirma el primer código para activar la protección.');
+        setAdminAuthMessage('Escanea el QR o introduce la clave manual y confirma el primer código.');
       }
     }
 
