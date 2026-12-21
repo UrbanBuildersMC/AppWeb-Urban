@@ -399,11 +399,35 @@
           <button id="mcCancelBtn" onclick="logoutMinecraft()" class="w-full text-xs text-zinc-500 hover:text-zinc-200 py-2">Continuar sin iniciar sesión</button>
         </div>
 
-        <!-- LOGIN ADMIN (GOOGLE) -->
-        <div id="authAdminPane" class="hidden space-y-4 text-center">
-          <p class="text-xs text-zinc-400" data-i18n="admin_only_note">Acceso exclusivo mediante Google. Los permisos se verifican de forma segura.</p>
-          <button onclick="loginAdminGoogle()" class="w-full bg-white text-black font-bold text-sm py-3 rounded-xl hover:bg-zinc-200 transition" data-i18n="admin_google_btn">Continuar con Google</button>
-          <p id="adminAuthMsg" class="text-xs text-red-400"></p>
+        <!-- LOGIN ADMIN: CORREO + CONTRASEÑA + MFA TOTP -->
+        <div id="authAdminPane" class="hidden space-y-4">
+          <div class="rounded-xl border border-amber-500/20 bg-amber-500/5 p-3 text-left">
+            <div class="flex items-center gap-2 text-amber-300 text-xs font-bold"><span>▣</span> Acceso administrativo protegido</div>
+            <p class="mt-1 text-[11px] leading-relaxed text-zinc-400">Inicia sesión con tu contraseña y confirma el código temporal de tu aplicación autenticadora.</p>
+          </div>
+          <div id="adminPasswordPane" class="space-y-3">
+            <label class="block text-left text-xs font-semibold text-zinc-300" for="adminEmailInput">Correo administrativo</label>
+            <input id="adminEmailInput" type="email" value="andresler12345@gmail.com" readonly autocomplete="username" class="minecraft-input opacity-80" />
+            <label class="block text-left text-xs font-semibold text-zinc-300" for="adminPasswordInput">Contraseña</label>
+            <input id="adminPasswordInput" type="password" autocomplete="current-password" placeholder="Tu contraseña segura" class="minecraft-input" />
+            <button id="adminPasswordBtn" onclick="loginAdminPassword()" class="w-full gold-gradient text-black font-extrabold text-sm py-3.5 rounded-xl">Continuar</button>
+          </div>
+          <div id="adminMfaEnrollPane" class="hidden space-y-3 text-center">
+            <div class="text-sm font-bold text-zinc-100">Configura tu verificación en dos pasos</div>
+            <p class="text-xs text-zinc-400">Escanea este código QR con Google Authenticator, Microsoft Authenticator o 1Password.</p>
+            <div class="mx-auto w-52 h-52 rounded-xl bg-white p-3 flex items-center justify-center"><img id="adminMfaQr" alt="Código QR para configurar el autenticador" class="max-w-full max-h-full" /></div>
+            <p class="text-[10px] text-zinc-500">Guarda la cuenta en tu autenticador. No compartas este código QR ni el secreto con nadie.</p>
+            <label for="adminMfaEnrollCode" class="block text-left text-xs font-semibold text-zinc-300">Código de 6 dígitos</label>
+            <input id="adminMfaEnrollCode" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="000000" class="minecraft-input text-center tracking-[.45em] text-lg" />
+            <button onclick="verifyAdminEnrollment()" class="w-full gold-gradient text-black font-extrabold text-sm py-3 rounded-xl">Activar verificación</button>
+          </div>
+          <div id="adminMfaChallengePane" class="hidden space-y-3 text-center">
+            <div class="text-sm font-bold text-zinc-100">Verificación adicional</div>
+            <p class="text-xs text-zinc-400">Abre tu aplicación autenticadora e introduce el código actual de UrbanBuilders.</p>
+            <input id="adminMfaCode" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="000000" class="minecraft-input text-center tracking-[.45em] text-lg" />
+            <button onclick="verifyAdminMfa()" class="w-full gold-gradient text-black font-extrabold text-sm py-3 rounded-xl">Verificar y entrar</button>
+          </div>
+          <p id="adminAuthMsg" role="status" aria-live="polite" class="text-xs text-amber-300 text-center"></p>
         </div>
       </div>
 
@@ -1147,7 +1171,7 @@
       renderTickets();
     }
 
-    // AUTH MINECRAFT & ADMIN GOOGLE
+    // AUTH MINECRAFT & ADMIN MFA
     function switchAuthSub(sub) {
       document.getElementById("authMcPane").classList.toggle("hidden", sub !== "mc");
       document.getElementById("authAdminPane").classList.toggle("hidden", sub !== "admin");
@@ -1168,24 +1192,6 @@
       localStorage.setItem("ub_mc_user", currentUser);
       updateAuthUI();
       switchTab("home");
-    }
-
-    function loginAdminGoogle() {
-      const email = document.getElementById("adminGoogleEmail").value.trim().toLowerCase();
-      const msg = document.getElementById("adminAuthMsg");
-      if (email === AUTHORIZED_ADMIN_EMAIL) {
-        isAdmin = true;
-        msg.textContent = "";
-        document.getElementById("adminDashboard").classList.remove("hidden");
-        renderAdminQueues();
-      } else {
-        msg.textContent = "Cuenta de Google no autorizada.";
-      }
-    }
-
-    function logoutAdmin() {
-      isAdmin = false;
-      document.getElementById("adminDashboard").classList.add("hidden");
     }
 
     function updateAuthUI() {
@@ -1314,37 +1320,119 @@
       if(supabaseClient){const {error}=await supabaseClient.from('ub_players').insert({nickname:nick});if(error)console.warn('Registro de jugador:',error.message);}
       updateAuthUI();switchTab('home');
     }
-    async function loginAdminGoogle(){
-      const msg=document.getElementById('adminAuthMsg');
-      if(!supabaseClient){msg.textContent='No se pudo iniciar: falta la conexión con Supabase.';return;}
-      msg.textContent='Conectando con Google…';
-      const {error}=await supabaseClient.auth.signInWithOAuth({provider:'google',options:{redirectTo:location.origin+location.pathname}});
-      if(error)msg.textContent='Google no está configurado o rechazó el acceso: '+error.message;
+    // ADMIN AUTH: email/password followed by mandatory TOTP MFA.
+    const UB_ADMIN_EMAIL = 'andresler12345@gmail.com';
+    let adminEnrollFactorId = null;
+    let adminChallengeFactorId = null;
+    let adminChallengeId = null;
+
+    function showAdminAuthPane(pane){
+      ['adminPasswordPane','adminMfaEnrollPane','adminMfaChallengePane'].forEach(id=>document.getElementById(id).classList.toggle('hidden',id!==pane));
     }
-    async function logoutAdmin(){if(supabaseClient)await supabaseClient.auth.signOut();isAdmin=false;supabaseSession=null;document.getElementById('adminDashboard').classList.add('hidden');document.getElementById('adminAuthMsg').textContent='Sesión administrativa cerrada.';}
+    function setAdminAuthMessage(message,isError=false){
+      const el=document.getElementById('adminAuthMsg');el.textContent=message;el.className='text-xs text-center '+(isError?'text-red-400':'text-amber-300');
+    }
+    function cleanTotpCode(value){return String(value||'').replace(/\D/g,'').slice(0,6);}
+
+    async function loginAdminPassword(){
+      const msg=document.getElementById('adminAuthMsg');
+      const password=document.getElementById('adminPasswordInput').value;
+      if(!supabaseClient){setAdminAuthMessage('No se pudo conectar con Supabase.',true);return;}
+      if(!password){setAdminAuthMessage('Escribe tu contraseña.',true);return;}
+      const btn=document.getElementById('adminPasswordBtn');btn.disabled=true;btn.textContent='Comprobando…';
+      try{
+        const {data,error}=await supabaseClient.auth.signInWithPassword({email:UB_ADMIN_EMAIL,password});
+        if(error)throw error;
+        await continueAdminMfa(data.session);
+      }catch(error){setAdminAuthMessage('No se pudo iniciar sesión: '+(error.message||'Error de autenticación.'),true);}
+      finally{btn.disabled=false;btn.textContent='Continuar';}
+    }
+
+    async function continueAdminMfa(session){
+      if(!session){setAdminAuthMessage('No se recibió una sesión válida.',true);return;}
+      const {data:assurance,error:assuranceError}=await supabaseClient.auth.mfa.getAuthenticatorAssuranceLevel();
+      if(assuranceError)throw assuranceError;
+      if(assurance.currentLevel==='aal2'){await checkAdminSession();return;}
+      const {data:factors,error:factorsError}=await supabaseClient.auth.mfa.listFactors();
+      if(factorsError)throw factorsError;
+      const verified=(factors.totp||[]).find(f=>f.status==='verified');
+      if(verified){
+        const {data:challenge,error:challengeError}=await supabaseClient.auth.mfa.challenge({factorId:verified.id});
+        if(challengeError)throw challengeError;
+        adminChallengeFactorId=verified.id;adminChallengeId=challenge.id;
+        showAdminAuthPane('adminMfaChallengePane');
+        setAdminAuthMessage('Contraseña correcta. Falta confirmar el código de tu autenticador.');
+      }else{
+        const {data:enrollment,error:enrollError}=await supabaseClient.auth.mfa.enroll({factorType:'totp',friendlyName:'UrbanBuilders — Administrador'});
+        if(enrollError)throw enrollError;
+        adminEnrollFactorId=enrollment.id;
+        document.getElementById('adminMfaQr').src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(enrollment.totp.qr_code);
+        showAdminAuthPane('adminMfaEnrollPane');
+        setAdminAuthMessage('Escanea el QR y confirma el primer código para activar la protección.');
+      }
+    }
+
+    async function verifyAdminEnrollment(){
+      const code=cleanTotpCode(document.getElementById('adminMfaEnrollCode').value);
+      if(!adminEnrollFactorId||code.length!==6){setAdminAuthMessage('Introduce el código de seis dígitos de tu autenticador.',true);return;}
+      try{
+        const {data:challenge,error:challengeError}=await supabaseClient.auth.mfa.challenge({factorId:adminEnrollFactorId});
+        if(challengeError)throw challengeError;
+        const {error:verifyError}=await supabaseClient.auth.mfa.verify({factorId:adminEnrollFactorId,challengeId:challenge.id,code});
+        if(verifyError)throw verifyError;
+        setAdminAuthMessage('Verificación activada correctamente. Comprobando permisos…');
+        await checkAdminSession();
+      }catch(error){setAdminAuthMessage('No se pudo activar el autenticador: '+(error.message||'Código incorrecto.'),true);}
+    }
+
+    async function verifyAdminMfa(){
+      const code=cleanTotpCode(document.getElementById('adminMfaCode').value);
+      if(!adminChallengeFactorId||!adminChallengeId||code.length!==6){setAdminAuthMessage('Introduce el código actual de seis dígitos.',true);return;}
+      try{
+        const {error}=await supabaseClient.auth.mfa.verify({factorId:adminChallengeFactorId,challengeId:adminChallengeId,code});
+        if(error)throw error;
+        document.getElementById('adminMfaCode').value='';
+        await checkAdminSession();
+      }catch(error){setAdminAuthMessage('Código no válido o vencido. Revisa tu autenticador e inténtalo de nuevo.',true);}
+    }
+
+    async function logoutAdmin(){
+      if(supabaseClient)await supabaseClient.auth.signOut();
+      isAdmin=false;supabaseSession=null;adminEnrollFactorId=null;adminChallengeFactorId=null;adminChallengeId=null;
+      document.getElementById('adminDashboard').classList.add('hidden');
+      document.getElementById('adminPasswordInput').value='';
+      showAdminAuthPane('adminPasswordPane');setAdminAuthMessage('Sesión administrativa cerrada.');
+    }
+
     async function checkAdminSession(){
       if(!supabaseClient)return;
       const {data:{session},error:sessionError}=await supabaseClient.auth.getSession();supabaseSession=session;
-      if(sessionError){document.getElementById('adminAuthMsg').textContent='No se pudo leer la sesión: '+sessionError.message;return;}
+      if(sessionError){setAdminAuthMessage('No se pudo leer la sesión: '+sessionError.message,true);return;}
       if(!session){isAdmin=false;document.getElementById('adminDashboard').classList.add('hidden');return;}
-      const msg=document.getElementById('adminAuthMsg');
-      const {data:profile,error}=await supabaseClient.from('profiles').select('role').eq('id',session.user.id).maybeSingle();
-      if(error){msg.textContent='No se pudo comprobar el perfil en Supabase: '+error.message;return;}
-      if(!profile){
-        const {error:insertError}=await supabaseClient.from('profiles').insert({id:session.user.id,email:session.user.email,role:'user'});
-        if(insertError){msg.textContent='No se pudo crear tu perfil. Revisa la política de profiles: '+insertError.message;return;}
-        msg.textContent='Tu cuenta ya inició sesión, pero todavía no tiene rol de administrador. Pide que asignen role=admin en Supabase.';
+      if((session.user.email||'').toLowerCase()!==UB_ADMIN_EMAIL){
+        isAdmin=false;document.getElementById('adminDashboard').classList.add('hidden');
+        setAdminAuthMessage('Esta cuenta no está autorizada para administrar UrbanBuilders.',true);
         await supabaseClient.auth.signOut();return;
       }
-      if(profile.role==='admin'){
-        isAdmin=true;msg.textContent='';document.getElementById('adminIdentity').textContent=session.user.email||'Administrador';
-        document.getElementById('adminDashboard').classList.remove('hidden');await loadCloudData();refreshAdminDashboard();
-      }else{
+      const {data:assurance,error:assuranceError}=await supabaseClient.auth.mfa.getAuthenticatorAssuranceLevel();
+      if(assuranceError){setAdminAuthMessage('No se pudo comprobar la verificación adicional: '+assuranceError.message,true);return;}
+      if(assurance.currentLevel!=='aal2'){
         isAdmin=false;document.getElementById('adminDashboard').classList.add('hidden');
-        msg.textContent='Google funciona, pero '+(session.user.email||'esta cuenta')+' aún no está autorizada como administrador. En Supabase asigna role = admin en public.profiles.';
-        await supabaseClient.auth.signOut();
+        return;
       }
+      const {data:profile,error}=await supabaseClient.from('profiles').select('role,email').eq('id',session.user.id).maybeSingle();
+      if(error){setAdminAuthMessage('No se pudo comprobar el permiso administrativo: '+error.message,true);return;}
+      if(!profile||profile.role!=='admin'||(profile.email||'').toLowerCase()!==UB_ADMIN_EMAIL){
+        isAdmin=false;document.getElementById('adminDashboard').classList.add('hidden');
+        setAdminAuthMessage('La cuenta inició sesión, pero todavía no tiene el permiso de administrador asignado en la base de datos.',true);
+        await supabaseClient.auth.signOut();return;
+      }
+      isAdmin=true;setAdminAuthMessage('');
+      document.getElementById('adminIdentity').textContent=session.user.email||'Administrador';
+      document.getElementById('adminDashboard').classList.remove('hidden');
+      await loadCloudData();refreshAdminDashboard();
     }
+
     function switchAdminTab(tab){
       document.querySelectorAll('.admin-tab[data-admin-tab]').forEach(b=>b.classList.toggle('active',b.dataset.adminTab===tab));
       document.querySelectorAll('.admin-panel').forEach(p=>p.classList.toggle('active',p.id==='admin-'+tab));
