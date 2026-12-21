@@ -3,6 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="icon" type="image/png" href="favicon.png" />
   <title>UrbanBuilders Academia</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <style>
@@ -167,6 +168,7 @@
       <!-- NOVEDADES -->
       <div class="space-y-3">
         <h2 class="text-sm font-bold tracking-wider uppercase text-zinc-400" data-i18n="news_title">Novedades del Servidor</h2>
+        <div id="serverNewsCards" class="space-y-3">
         <div class="card p-4 space-y-1">
           <span class="text-[10px] font-bold uppercase px-2 py-0.5 rounded bg-blue-500/15 text-blue-400 border border-blue-500/30" data-i18n="news_tag_1">Actualización</span>
           <h3 class="font-bold text-base pt-1" data-i18n="news_h1">Selector de Idiomas</h3>
@@ -176,6 +178,7 @@
           <span class="text-[10px] font-bold uppercase px-2 py-0.5 rounded bg-amber-500/15 text-amber-400 border border-amber-500/30" data-i18n="news_tag_2">Novedad</span>
           <h3 class="font-bold text-base pt-1" data-i18n="news_h2">¡App Web en funcionamiento!</h3>
           <p class="text-xs text-zinc-400" data-i18n="news_p2">Más de 2,100 comandos, academia integrada, herramientas web y comunidad en vivo.</p>
+        </div>
         </div>
       </div>
 
@@ -360,6 +363,11 @@
           <button type="submit" class="gold-gradient text-black font-bold text-xs px-5 py-2.5 rounded-lg" data-i18n="ticket_send_btn">Crear Ticket</button>
         </form>
         <div id="ticketsList" class="space-y-2.5"></div>
+        <div id="ticketConversation" class="hidden card p-4 space-y-3">
+          <div class="flex items-center justify-between gap-2"><div><div id="ticketConversationTitle" class="font-bold text-sm"></div><div id="ticketConversationMeta" class="text-[10px] text-zinc-500"></div></div><button onclick="closeTicketConversation()" class="text-xs text-zinc-400 px-2 py-1 rounded bg-[#242429]">Volver</button></div>
+          <div id="ticketConversationMessages" class="space-y-2 max-h-80 overflow-y-auto"></div>
+          <form onsubmit="sendTicketReply(event)" class="flex gap-2"><input id="ticketReplyInput" maxlength="3000" required placeholder="Escribe tu mensaje..." class="minecraft-input flex-1"/><button class="gold-gradient text-black font-bold text-xs px-4 rounded-lg">Enviar</button></form>
+        </div>
       </div>
     </section>
 
@@ -416,7 +424,6 @@
             <div class="text-sm font-bold text-zinc-100">Configura tu verificación en dos pasos</div>
             <p class="text-xs text-zinc-400">Escanea este código QR con Google Authenticator, Microsoft Authenticator o 1Password.</p>
             <div class="mx-auto w-52 h-52 rounded-xl bg-white p-3 flex items-center justify-center"><img id="adminMfaQr" alt="Código QR para configurar el autenticador" class="max-w-full max-h-full" /></div>
-            <div class="text-left rounded-xl border border-zinc-700 bg-zinc-900 p-3"><p class="text-[11px] text-zinc-400 mb-1">Si no puedes escanear el QR, introduce esta clave manualmente en tu autenticador:</p><code id="adminMfaSecret" class="block break-all text-xs text-amber-300 select-all">Se mostrará aquí al generar el código.</code></div>
             <p class="text-[10px] text-zinc-500">Guarda la cuenta en tu autenticador. No compartas este código QR ni el secreto con nadie.</p>
             <label for="adminMfaEnrollCode" class="block text-left text-xs font-semibold text-zinc-300">Código de 6 dígitos</label>
             <input id="adminMfaEnrollCode" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="000000" class="minecraft-input text-center tracking-[.45em] text-lg" />
@@ -454,6 +461,7 @@
           <button class="admin-tab" data-admin-tab="players" onclick="switchAdminTab('players')">Jugadores</button>
           <button class="admin-tab" data-admin-tab="stats" onclick="switchAdminTab('stats')">▥ Estadísticas</button>
           <button class="admin-tab" data-admin-tab="news" onclick="switchAdminTab('news')">◉ Anuncios</button>
+          <button class="admin-tab" data-admin-tab="support" onclick="switchAdminTab('support')">✉ Soporte y chat</button>
         </div>
         <section id="admin-gallery" class="admin-panel active card p-4 space-y-3">
           <div class="flex gap-2"><button id="queuePendingBtn" onclick="showBuildQueue('pending')" class="admin-tab active">Pendiente <span id="pendingCount">0</span></button><button id="queueApprovedBtn" onclick="showBuildQueue('approved')" class="admin-tab">Aprobado <span id="approvedCount">0</span></button></div>
@@ -471,8 +479,18 @@
         </section>
         <section id="admin-players" class="admin-panel card p-4 space-y-3"><h4 class="font-bold">Jugadores registrados en este dispositivo / plataforma</h4><input id="playerSearch" oninput="renderAdminPlayers()" placeholder="Buscar nickname..." class="w-full bg-[#0f0f12] border border-[#292929] rounded-lg px-3 py-3 text-sm"/><div id="adminPlayersList" class="space-y-2"></div></section>
         <section id="admin-stats" class="admin-panel card p-4 space-y-3"><h4 class="font-bold">Actividad de UrbanBuilders</h4><div class="grid grid-cols-2 gap-2"><div class="metric"><div class="text-xs text-zinc-400">Visitas registradas</div><div id="statVisits" class="text-2xl font-bold text-amber-400">0</div></div><div class="metric"><div class="text-xs text-zinc-400">Jugadores únicos</div><div id="statPlayers" class="text-2xl font-bold text-amber-400">0</div></div></div><div class="text-xs text-zinc-400">Visitas por día (datos locales hasta conectar la base de datos)</div><div id="visitsChart" class="space-y-2"></div><div class="text-xs text-zinc-500">Las estadísticas globales y en tiempo real requieren Supabase y registrar los eventos desde todos los dispositivos.</div></section>
-        <section id="admin-news" class="admin-panel card p-4 space-y-3"><h4 class="font-bold">Crear anuncio</h4><form onsubmit="addAnnouncement(event)" class="space-y-2"><input id="newsTitle" required placeholder="Título del anuncio" class="w-full bg-[#0f0f12] border border-[#292929] rounded-lg px-3 py-3 text-sm"/><select id="newsTag" class="w-full bg-[#0f0f12] border border-[#292929] rounded-lg px-3 py-3 text-sm"><option>Actualización</option><option>Novedad</option><option>Evento</option></select><textarea id="newsBody" required placeholder="Descripción" class="w-full bg-[#0f0f12] border border-[#292929] rounded-lg px-3 py-3 text-sm"></textarea><button class="gold-gradient text-black font-bold rounded-lg px-4 py-3 w-full">Publicar anuncio</button></form><div id="adminAnnouncements" class="space-y-2"></div></section>
-        <section class="card p-4 space-y-2"><h4 class="font-bold">Tickets de soporte</h4><div id="adminTicketsList" class="space-y-2 max-h-72 overflow-y-auto text-xs"></div></section>
+        <section id="admin-news" class="admin-panel card p-4 space-y-3"><h4 class="font-bold">Crear anuncio para Novedades del servidor</h4><form onsubmit="addAnnouncement(event)" class="space-y-3">
+          <div class="text-xs font-bold text-amber-400">Español</div><input id="newsTitle_es" required placeholder="Título (ES)" class="minecraft-input"/><textarea id="newsBody_es" required placeholder="Descripción (ES)" class="minecraft-input"></textarea>
+          <div class="text-xs font-bold text-amber-400">English</div><input id="newsTitle_en" required placeholder="Title (EN)" class="minecraft-input"/><textarea id="newsBody_en" required placeholder="Description (EN)" class="minecraft-input"></textarea>
+          <div class="text-xs font-bold text-amber-400">Français</div><input id="newsTitle_fr" required placeholder="Titre (FR)" class="minecraft-input"/><textarea id="newsBody_fr" required placeholder="Description (FR)" class="minecraft-input"></textarea>
+          <div class="text-xs font-bold text-amber-400">Português</div><input id="newsTitle_pt" required placeholder="Título (PT)" class="minecraft-input"/><textarea id="newsBody_pt" required placeholder="Descrição (PT)" class="minecraft-input"></textarea>
+          <select id="newsTag" class="minecraft-input"><option>Actualización</option><option>Novedad</option><option>Evento</option></select>
+          <label class="block text-xs text-zinc-300">Imagen (opcional)<input id="newsImageFile" type="file" accept="image/png,image/jpeg,image/webp,image/gif" class="block w-full mt-2 text-xs"/></label>
+          <button class="gold-gradient text-black font-bold rounded-lg px-4 py-3 w-full">Publicar en Novedades</button></form><div class="text-xs text-zinc-500">Los anuncios se guardan en Supabase y aparecen en Inicio en el idioma seleccionado.</div><div id="adminAnnouncements" class="space-y-2"></div></section>
+        <section id="admin-support" class="admin-panel card p-4 space-y-4">
+          <div><h4 class="font-bold">Tickets privados</h4><p class="text-xs text-zinc-500">Abre cada ticket para conversar directamente con su propietario.</p><div id="adminTicketsList" class="space-y-2 max-h-72 overflow-y-auto text-xs mt-3"></div></div>
+          <div id="adminTicketConversation" class="hidden border-t border-[#292929] pt-4 space-y-3"><div class="flex items-center justify-between"><div><b id="adminTicketConversationTitle" class="text-sm"></b><div id="adminTicketConversationMeta" class="text-[10px] text-zinc-500"></div></div><button onclick="closeTicketConversation()" class="text-xs text-zinc-400">Cerrar</button></div><div id="adminTicketConversationMessages" class="space-y-2 max-h-72 overflow-y-auto"></div><form onsubmit="sendTicketReply(event)" class="flex gap-2"><input id="adminTicketReplyInput" maxlength="3000" required placeholder="Responder al usuario…" class="minecraft-input flex-1"/><button class="gold-gradient text-black font-bold text-xs px-4 rounded-lg">Responder</button></form></div><div class="border-t border-[#292929] pt-4 space-y-2"><h4 class="font-bold">Moderación del chat en vivo</h4><p class="text-xs text-zinc-500">Solo el administrador puede eliminar mensajes o publicar imágenes.</p><form onsubmit="sendAdminChatMessage(event)" class="flex gap-2"><input id="adminChatText" maxlength="500" placeholder="Enviar mensaje como UrbanBuilders…" class="minecraft-input flex-1"/><button class="gold-gradient text-black font-bold text-xs px-3 rounded-lg">Enviar</button></form><div id="adminChatMessages" class="space-y-2 max-h-72 overflow-y-auto"></div><label class="block text-xs text-zinc-300">Publicar imagen en el chat<input id="adminChatImageFile" type="file" accept="image/png,image/jpeg,image/webp,image/gif" class="block w-full mt-2 text-xs"/></label><button onclick="sendAdminChatImage()" class="gold-gradient text-black font-bold rounded-lg px-4 py-2 w-full">Subir imagen al chat</button><div id="adminChatModerationStatus" class="text-xs text-zinc-500"></div></div>
+        </section>
       </div>
     </section>
 
@@ -1105,7 +1123,7 @@
     }
     function renderChat(){
       const box=document.getElementById('chatMessages'); if(!box)return;
-      if(!chatMsgs.length){box.innerHTML='<div class="h-full min-h-[180px] grid place-items-center text-center text-xs text-zinc-500">Todavía no hay mensajes. Abre la conversación.</div>';return;}
+      if(!chatMsgs.length){box.innerHTML='<div class="h-full min-h-[180px] grid place-items-center text-center text-xs text-zinc-500">Todavía no hay mensajes. Abre la conversación.</div>';renderAdminChat();return;}
       box.innerHTML=chatMsgs.map(m=>`<div class="flex items-start gap-2.5 message-enter"><img src="https://mc-heads.net/avatar/${encodeURIComponent(m.nickname||m.user||'Steve')}/40" class="w-9 h-9 rounded-md border border-[#34363d] bg-[#101115]" alt="Avatar de ${escapeHtml(m.nickname||m.user)}"/><div class="bg-[#0f1115] border border-[#282b32] rounded-xl px-3 py-2 text-xs flex-1 min-w-0"><div class="flex items-center justify-between gap-2"><span class="font-bold text-amber-300 truncate">${escapeHtml(m.nickname||m.user||'Jugador')}</span><time class="text-[10px] text-zinc-600 shrink-0">${m.created_at?new Date(m.created_at).toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'}):''}</time></div><div class="text-zinc-200 mt-1 whitespace-pre-wrap break-words">${escapeHtml(m.message||m.text||'')}</div></div></div>`).join('');
       box.scrollTop=box.scrollHeight;
     }
@@ -1115,7 +1133,7 @@
       const {data,error}=await supabaseClient.from('ub_chat_messages').select('id,nickname,message,created_at').order('created_at',{ascending:true}).limit(100);
       chatLoading=false;
       if(error){setChatStatus('No se pudo conectar');console.error('Chat history:',error.message);renderChat();return;}
-      chatMsgs=data||[];renderChat();setChatStatus('Chat conectado',true);
+      chatMsgs=data||[];renderChat();renderAdminChat();setChatStatus('Chat conectado',true);
     }
     function connectLiveChat(){
       if(!supabaseClient)return;
@@ -1123,7 +1141,7 @@
       chatChannel=supabaseClient.channel('urbanbuilders-community-chat')
         .on('postgres_changes',{event:'INSERT',schema:'public',table:'ub_chat_messages'},payload=>{
           const m=payload.new;if(!m||chatMsgs.some(x=>x.id===m.id))return;
-          chatMsgs.push(m);if(chatMsgs.length>100)chatMsgs=chatMsgs.slice(-100);renderChat();
+          chatMsgs.push(m);if(chatMsgs.length>100)chatMsgs=chatMsgs.slice(-100);renderChat();renderAdminChat();
         })
         .subscribe(status=>{
           if(status==='SUBSCRIBED'){setChatStatus('En vivo',true);}
@@ -1318,7 +1336,7 @@
       if(!/^[A-Za-z0-9_]{3,16}$/.test(nick)){alert('Escribe un nickname válido de Minecraft (3 a 16 caracteres, letras, números o guion bajo).');return;}
       currentUser=nick;localStorage.setItem('ub_mc_user',nick);
       const now=Date.now(),old=playerRecords[nick]||{firstSeen:now,visits:0};old.lastSeen=now;old.visits=(old.visits||0)+1;playerRecords[nick]=old;persistPlayers();
-      if(supabaseClient){const {error}=await supabaseClient.from('ub_players').insert({nickname:nick});if(error)console.warn('Registro de jugador:',error.message);}
+      if(supabaseClient){const {error}=await supabaseClient.from('ub_players').insert({nickname:nick});if(error)console.warn('Registro de jugador:',error.message);await ensureSupportIdentity();}
       updateAuthUI();switchTab('home');
     }
     // ADMIN AUTH: email/password followed by mandatory TOTP MFA.
@@ -1364,24 +1382,12 @@
         showAdminAuthPane('adminMfaChallengePane');
         setAdminAuthMessage('Contraseña correcta. Falta confirmar el código de tu autenticador.');
       }else{
-        // A previous interrupted setup leaves an unverified factor behind.
-        // Remove it before creating a fresh QR; otherwise Supabase rejects the same friendly name.
-        for(const pending of (factors.totp||[]).filter(f=>f.status!=='verified')){
-          const {error:removeError}=await supabaseClient.auth.mfa.unenroll({factorId:pending.id});
-          if(removeError)throw new Error('Hay una configuración MFA anterior incompleta y no se pudo reiniciar: '+removeError.message);
-        }
         const {data:enrollment,error:enrollError}=await supabaseClient.auth.mfa.enroll({factorType:'totp',friendlyName:'UrbanBuilders — Administrador'});
         if(enrollError)throw enrollError;
         adminEnrollFactorId=enrollment.id;
-        // Supabase already returns qr_code as an SVG data URL. Do not wrap/encode it a second time.
-        const qr=enrollment.totp.qr_code;
-        const qrImage=document.getElementById('adminMfaQr');
-        qrImage.onerror=()=>{qrImage.style.display='none';setAdminAuthMessage('No se pudo mostrar el QR. Usa la clave manual que aparece debajo.',true);};
-        qrImage.onload=()=>{qrImage.style.display='block';};
-        qrImage.src=qr;
-        document.getElementById('adminMfaSecret').textContent=enrollment.totp.secret;
+        document.getElementById('adminMfaQr').src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(enrollment.totp.qr_code);
         showAdminAuthPane('adminMfaEnrollPane');
-        setAdminAuthMessage('Escanea el QR o introduce la clave manual y confirma el primer código.');
+        setAdminAuthMessage('Escanea el QR y confirma el primer código para activar la protección.');
       }
     }
 
@@ -1422,6 +1428,7 @@
       const {data:{session},error:sessionError}=await supabaseClient.auth.getSession();supabaseSession=session;
       if(sessionError){setAdminAuthMessage('No se pudo leer la sesión: '+sessionError.message,true);return;}
       if(!session){isAdmin=false;document.getElementById('adminDashboard').classList.add('hidden');return;}
+      if(session.user.is_anonymous){isAdmin=false;document.getElementById('adminDashboard').classList.add('hidden');return;}
       if((session.user.email||'').toLowerCase()!==UB_ADMIN_EMAIL){
         isAdmin=false;document.getElementById('adminDashboard').classList.add('hidden');
         setAdminAuthMessage('Esta cuenta no está autorizada para administrar UrbanBuilders.',true);
@@ -1498,7 +1505,7 @@
     // Carga herramientas añadidas localmente si existen.
     try{const savedTools=JSON.parse(localStorage.getItem('ub_tools')||'null');if(savedTools)webTools=savedTools;}catch(e){}
     // Sesión administrativa real, si Supabase está configurado.
-    if(supabaseClient){supabaseClient.auth.onAuthStateChange(()=>setTimeout(checkAdminSession,0));checkAdminSession();loadCloudData();loadChatHistory();connectLiveChat();}
+    if(supabaseClient){supabaseClient.auth.onAuthStateChange(()=>setTimeout(()=>{checkAdminSession();if(currentUser)ensureSupportIdentity().then(()=>loadSupportTickets());},0));checkAdminSession();loadCloudData();loadChatHistory();connectLiveChat();connectTicketRealtime();if(currentUser)ensureSupportIdentity().then(()=>loadSupportTickets());}
 
     // Operaciones sincronizadas con Supabase: la base de datos es la fuente principal.
     async function approveBuild(id){
@@ -1585,6 +1592,180 @@
       }
     }
     document.addEventListener('visibilitychange',()=>{if(!document.hidden&&supabaseClient){loadChatHistory();}});
+
+    // ===== SOPORTE PRIVADO, ANUNCIOS MULTIIDIOMA Y MODERACION =====
+    let supportUserId = null;
+    let activeTicketId = null;
+    let activeTicketIsAdmin = false;
+    let ticketRealtimeChannel = null;
+    let supportTickets = [];
+    let supportTicketMessages = [];
+    async function ensureSupportIdentity(){
+      if(!supabaseClient) return null;
+      let {data:{session}} = await supabaseClient.auth.getSession();
+      if(!session){
+        const {data,error}=await supabaseClient.auth.signInAnonymously();
+        if(error){console.error('Identidad de soporte:',error.message);alert('Para abrir tickets privados, Supabase debe tener habilitado el inicio de sesión anónimo. Pide ayuda al administrador para activarlo.');return null;}
+        session=data.session;
+      }
+      supportUserId=session?.user?.id||null;
+      return supportUserId;
+    }
+    function currentSupportUid(){return supabaseSession?.user?.id||supportUserId||null;}
+    async function loadSupportTickets(){
+      if(!supabaseClient)return;
+      const {data,error}=await supabaseClient.from('ub_tickets').select('*').order('updated_at',{ascending:false});
+      if(error){console.warn('Tickets:',error.message);return;}
+      supportTickets=data||[];renderTickets();renderAdminTickets();
+    }
+    function renderTickets(){
+      const box=document.getElementById('ticketsList');if(!box)return;
+      box.innerHTML=supportTickets.map(tk=>`<button onclick="openTicketConversation(${Number(tk.id)},false)" class="card p-3 w-full text-left space-y-1"><div class="flex items-center justify-between gap-2"><b class="text-xs">${escapeHtml(tk.subject)}</b><span class="text-[10px] text-amber-300">${escapeHtml(tk.status)}</span></div><div class="text-[10px] text-zinc-500">Ticket #${tk.id} · ${new Date(tk.created_at).toLocaleDateString()}</div><div class="text-xs text-amber-400">Abrir conversación →</div></button>`).join('')||'<p class="text-xs text-zinc-500">Aún no has abierto tickets.</p>';
+    }
+    async function submitTicket(e){
+      e.preventDefault();if(!currentUser){switchTab('auth');return;}
+      if(!supabaseClient)return alert('No hay conexión con el servidor.');
+      const uid=await ensureSupportIdentity();if(!uid)return;
+      const subject=document.getElementById('ticketSubject').value.trim();const desc=document.getElementById('ticketDesc').value.trim();
+      if(subject.length<3||!desc)return alert('Completa el asunto y la descripción.');
+      const {data:ticket,error}=await supabaseClient.from('ub_tickets').insert({user_id:uid,nickname:currentUser,subject}).select().single();
+      if(error)return alert('No se pudo crear el ticket: '+error.message);
+      const {error:msgError}=await supabaseClient.from('ub_ticket_messages').insert({ticket_id:ticket.id,sender_id:uid,sender_name:currentUser,sender_role:'user',message:desc});
+      if(msgError){alert('El ticket se creó, pero no se pudo guardar el primer mensaje: '+msgError.message);}
+      e.target.reset();await loadSupportTickets();openTicketConversation(ticket.id,false);
+    }
+    async function openTicketConversation(id,asAdmin){
+      activeTicketId=Number(id);activeTicketIsAdmin=!!asAdmin;
+      const ticket=supportTickets.find(x=>Number(x.id)===activeTicketId);
+      if(!ticket)return;
+      const prefix=asAdmin?'adminTicketConversation':'ticketConversation';
+      document.getElementById(prefix).classList.remove('hidden');
+      document.getElementById(prefix+'Title').textContent=`${ticket.subject} · #${ticket.id}`;
+      document.getElementById(prefix+'Meta').textContent=asAdmin?`${ticket.nickname} · ${ticket.status}`:ticket.status;
+      const {data,error}=await supabaseClient.from('ub_ticket_messages').select('*').eq('ticket_id',activeTicketId).order('created_at',{ascending:true});
+      if(error)return alert('No se pudo abrir la conversación: '+error.message);
+      supportTicketMessages=data||[];renderTicketConversation();
+      const pane=document.getElementById(prefix);pane.scrollIntoView({behavior:'smooth',block:'nearest'});
+    }
+    function renderTicketConversation(){
+      const box=document.getElementById(activeTicketIsAdmin?'adminTicketConversationMessages':'ticketConversationMessages');if(!box)return;
+      box.innerHTML=supportTicketMessages.map(m=>`<div class="max-w-[92%] ${m.sender_role==='admin'?'ml-auto':''} rounded-xl p-3 ${m.sender_role==='admin'?'bg-amber-500/10 border border-amber-500/20':'bg-[#101115] border border-[#292929]'}"><div class="flex justify-between gap-2 text-[10px] ${m.sender_role==='admin'?'text-amber-300':'text-zinc-400'}"><b>${escapeHtml(m.sender_name)}</b><time>${new Date(m.created_at).toLocaleString()}</time></div><p class="text-xs text-zinc-200 mt-1 whitespace-pre-wrap break-words">${escapeHtml(m.message)}</p></div>`).join('')||'<p class="text-xs text-zinc-500">Sin mensajes.</p>';
+      box.scrollTop=box.scrollHeight;
+    }
+    async function sendTicketReply(e){
+      e.preventDefault();if(!activeTicketId)return;
+      const input=document.getElementById(activeTicketIsAdmin?'adminTicketReplyInput':'ticketReplyInput');const message=input.value.trim();if(!message)return;
+      let uid=currentSupportUid();if(!uid)uid=await ensureSupportIdentity();if(!uid)return;
+      const {error}=await supabaseClient.from('ub_ticket_messages').insert({ticket_id:activeTicketId,sender_id:uid,sender_name:activeTicketIsAdmin?'UrbanBuilders Staff':currentUser,sender_role:activeTicketIsAdmin?'admin':'user',message});
+      if(error)return alert('No se pudo enviar: '+error.message);
+      input.value='';await loadTicketMessages(activeTicketId);
+      if(activeTicketIsAdmin)await supabaseClient.from('ub_tickets').update({status:'Respondido',updated_at:new Date().toISOString()}).eq('id',activeTicketId);
+    }
+    async function loadTicketMessages(id){
+      const {data,error}=await supabaseClient.from('ub_ticket_messages').select('*').eq('ticket_id',id).order('created_at',{ascending:true});
+      if(!error){supportTicketMessages=data||[];renderTicketConversation();}
+    }
+    function closeTicketConversation(){activeTicketId=null;document.getElementById('ticketConversation').classList.add('hidden');document.getElementById('adminTicketConversation').classList.add('hidden');}
+    function renderAdminTickets(){
+      const box=document.getElementById('adminTicketsList');if(!box)return;
+      box.innerHTML=supportTickets.map(tk=>`<button onclick="openTicketConversation(${Number(tk.id)},true)" class="w-full text-left bg-[#141416] p-3 rounded-lg space-y-1"><div class="flex justify-between gap-2"><b>${escapeHtml(tk.subject)}</b><span class="text-amber-300">${escapeHtml(tk.status)}</span></div><div class="text-zinc-400">${escapeHtml(tk.nickname)} · #${tk.id}</div><div class="text-amber-400">Abrir y responder →</div></button>`).join('')||'<p class="text-zinc-500">No hay tickets.</p>';
+    }
+    function connectTicketRealtime(){
+      if(!supabaseClient||ticketRealtimeChannel)return;
+      ticketRealtimeChannel=supabaseClient.channel('ub-private-tickets-live')
+        .on('postgres_changes',{event:'*',schema:'public',table:'ub_tickets'},()=>loadSupportTickets())
+        .on('postgres_changes',{event:'*',schema:'public',table:'ub_ticket_messages'},payload=>{if(activeTicketId&&Number(payload.new?.ticket_id||payload.old?.ticket_id)===activeTicketId)loadTicketMessages(activeTicketId);})
+        .subscribe();
+    }
+    function localizedValue(row,field,lang){return row[`${field}_${lang}`]||row[field]||row[`${field}_es`]||'';}
+    function renderServerAnnouncements(){
+      const box=document.getElementById('serverNewsCards');if(!box)return;
+      if(!announcements.length)return;
+      box.innerHTML=announcements.map(a=>{const title=localizedValue(a,'title',currentLang);const body=localizedValue(a,'body',currentLang);return `<article class="card p-4 space-y-2"><span class="inline-block text-[10px] font-bold uppercase px-2 py-0.5 rounded bg-amber-500/15 text-amber-300">${escapeHtml(a.tag||'Novedad')}</span><h3 class="font-bold text-base">${escapeHtml(title)}</h3>${a.image_url?`<img src="${escapeHtml(a.image_url)}" alt="Imagen del anuncio" class="w-full max-h-52 object-cover rounded-lg" loading="lazy"/>`:''}<p class="text-xs text-zinc-300 whitespace-pre-wrap">${escapeHtml(body)}</p><time class="text-[10px] text-zinc-600">${a.created_at?new Date(a.created_at).toLocaleDateString():''}</time></article>`;}).join('');
+    }
+    async function uploadAdminImage(file,folder){
+      if(!isAdmin||!file)throw new Error('Solo el administrador puede subir imágenes.');
+      if(!['image/png','image/jpeg','image/webp','image/gif'].includes(file.type)||file.size>5*1024*1024)throw new Error('Usa PNG, JPG, WEBP o GIF de máximo 5 MB.');
+      const ext=(file.name.split('.').pop()||'png').toLowerCase().replace(/[^a-z0-9]/g,'');
+      const path=`${folder}/${Date.now()}-${crypto.randomUUID()}.${ext}`;
+      const {data,error}=await supabaseClient.storage.from('ub-announcements').upload(path,file,{cacheControl:'3600',upsert:false,contentType:file.type});
+      if(error)throw error;
+      return supabaseClient.storage.from('ub-announcements').getPublicUrl(data.path).data.publicUrl;
+    }
+    async function addAnnouncement(e){
+      e.preventDefault();if(!isAdmin)return alert('Solo el administrador puede publicar.');
+      const langs=['es','en','fr','pt'];const item={id:Date.now(),title:document.getElementById('newsTitle_es').value.trim(),body:document.getElementById('newsBody_es').value.trim(),tag:document.getElementById('newsTag').value};
+      for(const l of langs){item[`title_${l}`]=document.getElementById(`newsTitle_${l}`).value.trim();item[`body_${l}`]=document.getElementById(`newsBody_${l}`).value.trim();}
+      const file=document.getElementById('newsImageFile').files[0];
+      try{if(file)item.image_url=await uploadAdminImage(file,'announcements');const {error}=await supabaseClient.from('ub_announcements').insert(item);if(error)throw error;e.target.reset();await loadCloudData();alert('Anuncio publicado en Novedades del servidor.');}
+      catch(err){alert('No se pudo publicar: '+err.message);}
+    }
+    function renderAdminAnnouncements(){
+      const box=document.getElementById('adminAnnouncements');if(!box)return;
+      box.innerHTML=announcements.map(a=>`<div class="bg-[#141416] p-3 rounded-lg space-y-1"><div class="text-[10px] text-amber-400">${escapeHtml(a.tag||'Novedad')}</div><b>${escapeHtml(localizedValue(a,'title',currentLang))}</b><p class="text-xs text-zinc-400">${escapeHtml(localizedValue(a,'body',currentLang))}</p>${a.image_url?`<img src="${escapeHtml(a.image_url)}" class="max-h-24 rounded" alt="Imagen del anuncio"/>`:''}<button onclick="deleteAnnouncement(${Number(a.id)})" class="text-xs text-red-400 mt-2">Eliminar</button></div>`).join('')||'<p class="text-xs text-zinc-500">Todavía no hay anuncios publicados.</p>';
+    }
+    async function deleteAnnouncement(id){if(!isAdmin)return;const {error}=await supabaseClient.from('ub_announcements').delete().eq('id',id);if(error)return alert(error.message);await loadCloudData();}
+    function renderChat(){
+      const box=document.getElementById('chatMessages');if(!box)return;
+      if(!chatMsgs.length){box.innerHTML='<div class="h-full min-h-[180px] grid place-items-center text-center text-xs text-zinc-500">Todavía no hay mensajes. Abre la conversación.</div>';renderAdminChat();return;}
+      box.innerHTML=chatMsgs.map(m=>`<div class="flex items-start gap-2.5 message-enter"><img src="https://mc-heads.net/avatar/${encodeURIComponent(m.nickname||'Steve')}/40" class="w-9 h-9 rounded-md border border-[#34363d]" alt="Avatar"/><div class="bg-[#0f1115] border border-[#282b32] rounded-xl px-3 py-2 text-xs flex-1 min-w-0"><div class="flex items-center justify-between gap-2"><span class="font-bold text-amber-300">${escapeHtml(m.nickname||'Jugador')}</span><div class="flex items-center gap-2"><time class="text-[10px] text-zinc-600">${m.created_at?new Date(m.created_at).toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'}):''}</time>${isAdmin?`<button onclick="deleteChatMessage(${Number(m.id)})" class="text-red-400 text-[10px]">Eliminar</button>`:''}</div></div>${m.image_url?`<img src="${escapeHtml(m.image_url)}" class="mt-2 rounded-lg max-h-52 object-contain" alt="Imagen compartida"/>`:''}<div class="text-zinc-200 mt-1 whitespace-pre-wrap break-words">${escapeHtml(m.message||'')}</div></div></div>`).join('');box.scrollTop=box.scrollHeight;renderAdminChat();
+    }
+    function renderAdminChat(){
+      const box=document.getElementById('adminChatMessages');if(!box)return;
+      box.innerHTML=chatMsgs.map(m=>`<div class="bg-[#101115] border border-[#292929] rounded-lg p-2 flex gap-2 items-start"><div class="min-w-0 flex-1"><b class="text-xs text-amber-300">${escapeHtml(m.nickname||'Jugador')}</b><p class="text-xs text-zinc-300 break-words">${escapeHtml(m.message||'')}</p>${m.image_url?`<img src="${escapeHtml(m.image_url)}" class="max-h-24 rounded mt-1" alt="Imagen del chat"/>`:''}<time class="text-[10px] text-zinc-600">${m.created_at?new Date(m.created_at).toLocaleString():''}</time></div><button onclick="deleteChatMessage(${Number(m.id)})" class="text-red-400 text-[10px]">Eliminar</button></div>`).join('')||'<p class="text-xs text-zinc-500">No hay mensajes en el chat.</p>';
+    }
+    async function sendAdminChatMessage(e){
+      e.preventDefault();if(!isAdmin)return alert('Acceso exclusivo de administración.');const input=document.getElementById('adminChatText');const message=input.value.trim();if(!message)return;
+      const {error}=await supabaseClient.from('ub_chat_messages').insert({nickname:'UrbanBuilders',message});if(error)return alert('No se pudo enviar: '+error.message);input.value='';
+    }
+    async function deleteChatMessage(id){if(!isAdmin||!confirm('¿Eliminar este mensaje del chat para todos?'))return;const {error}=await supabaseClient.from('ub_chat_messages').delete().eq('id',id);if(error)return alert('No se pudo eliminar: '+error.message);chatMsgs=chatMsgs.filter(m=>Number(m.id)!==Number(id));renderChat();renderAdminChat();}
+    async function sendAdminChatImage(){
+      if(!isAdmin)return alert('Acceso exclusivo de administración.');const file=document.getElementById('adminChatImageFile').files[0];if(!file)return alert('Selecciona una imagen.');
+      const status=document.getElementById('adminChatModerationStatus');status.textContent='Subiendo imagen…';
+      try{const url=await uploadAdminImage(file,'chat');const {error}=await supabaseClient.from('ub_chat_messages').insert({nickname:'UrbanBuilders',message:'Imagen publicada por el administrador',image_url:url});if(error)throw error;document.getElementById('adminChatImageFile').value='';status.textContent='Imagen publicada en el chat.';await loadChatHistory();}
+      catch(err){status.textContent='';alert('No se pudo publicar la imagen: '+err.message);}
+    }
+    // El chat de comunidad conserva lectura y envío de texto para jugadores; solo admin elimina o publica imágenes.
+    async function loadCloudData(){
+      if(!supabaseClient)return;
+      const [sv,bv,tv,av]=await Promise.all([cloudLoad('ub_servers'),cloudLoad('ub_builds'),cloudLoad('ub_tools'),cloudLoad('ub_announcements')]);
+      if(sv)servers=sv.map(x=>({id:x.id,name:x.name,ip:x.ip,img:x.img||'',discord:x.discord||''}));
+      if(bv)builds=bv.map(x=>({id:x.id,name:x.name,author:x.author,img:x.img,approved:x.approved}));
+      if(tv)webTools=tv.map(x=>({id:x.id,name:x.name,url:x.url,icon:x.icon||'logo.png'}));
+      if(av)announcements=av;
+      if(!ubRealtimeChannel){ubRealtimeChannel=supabaseClient.channel('urbanbuilders-live').on('postgres_changes',{event:'*',schema:'public',table:'ub_builds'},()=>loadCloudData()).on('postgres_changes',{event:'*',schema:'public',table:'ub_servers'},()=>loadCloudData()).on('postgres_changes',{event:'*',schema:'public',table:'ub_tools'},()=>loadCloudData()).on('postgres_changes',{event:'*',schema:'public',table:'ub_announcements'},()=>loadCloudData()).subscribe();}
+      renderServers();renderTools();renderGallery();renderAdminAnnouncements();renderServerAnnouncements();refreshAdminDashboard();
+      if(isAdmin){const [players,visits]=await Promise.all([supabaseClient.from('ub_players').select('*'),supabaseClient.from('ub_visits').select('day,visited_at').order('visited_at',{ascending:false}).limit(5000)]);if(players.data){playerRecords={};players.data.forEach(x=>playerRecords[x.nickname]={firstSeen:Date.parse(x.first_seen),lastSeen:Date.parse(x.last_seen),visits:x.visits});}if(visits.data)visitRecords=visits.data.map(x=>({day:x.day,at:Date.parse(x.visited_at)}));renderAdminPlayers();renderAdminStats();await loadSupportTickets();renderChat();renderAdminChat();}
+    }
+    async function loadChatHistory(){
+      if(!supabaseClient){setChatStatus('Servidor no configurado');renderChat();return;}
+      const {data,error}=await supabaseClient.from('ub_chat_messages').select('id,nickname,message,image_url,created_at').order('created_at',{ascending:true}).limit(100);
+      if(error){setChatStatus('No se pudo conectar');console.warn(error.message);return;}
+      chatMsgs=data||[];renderChat();renderAdminChat();setChatStatus('Chat conectado',true);
+    }
+    function connectLiveChat(){
+      if(!supabaseClient||chatChannel)return;
+      chatChannel=supabaseClient.channel('urbanbuilders-community-chat')
+        .on('postgres_changes',{event:'*',schema:'public',table:'ub_chat_messages'},payload=>{
+          if(payload.eventType==='DELETE'){chatMsgs=chatMsgs.filter(x=>Number(x.id)!==Number(payload.old.id));renderChat();renderAdminChat();return;}
+          const m=payload.new;if(!m||chatMsgs.some(x=>x.id===m.id))return;chatMsgs.push(m);if(chatMsgs.length>100)chatMsgs=chatMsgs.slice(-100);renderChat();renderAdminChat();
+        }).subscribe(status=>{if(status==='SUBSCRIBED')setChatStatus('En vivo',true);else if(status==='CHANNEL_ERROR'||status==='TIMED_OUT'||status==='CLOSED')setChatStatus('Reconectando');});
+    }
+    async function sendChatMessage(e){e.preventDefault();if(!currentUser){switchTab('auth');return;}const input=document.getElementById('chatInput');const message=input.value.trim();if(!message||message.length>500)return;if(!supabaseClient)return alert('El chat necesita conexión con Supabase.');const btn=e.submitter;if(btn)btn.disabled=true;const {error}=await supabaseClient.from('ub_chat_messages').insert({nickname:currentUser,message});if(btn)btn.disabled=false;if(error)return alert('No se pudo enviar: '+error.message);input.value='';}
+    async function logoutMinecraft(){
+      if(supabaseClient){const {data:{session}}=await supabaseClient.auth.getSession();if(session?.user?.is_anonymous)await supabaseClient.auth.signOut();}
+      supportUserId=null;currentUser='';localStorage.removeItem('ub_mc_user');updateAuthUI();closeTicketConversation();supportTickets=[];renderTickets();switchTab('home');
+    }
+    function renderAdminQueues(){
+      const list=builds.filter(b=>adminQueueMode==='pending'?!b.approved:!!b.approved);
+      const pending=document.getElementById('pendingCount'),approved=document.getElementById('approvedCount'),q=document.getElementById('adminBuildsQueue');
+      if(pending)pending.textContent=builds.filter(b=>!b.approved).length;if(approved)approved.textContent=builds.filter(b=>b.approved).length;
+      if(q)q.innerHTML=list.map(b=>`<div class="bg-[#141416] rounded-xl border border-[#292929] overflow-hidden"><img src="${escapeHtml(b.img)}" class="w-full h-36 object-cover" alt="${escapeHtml(b.name)}"/><div class="p-3 flex items-center justify-between gap-2"><div class="min-w-0"><div class="font-bold text-sm truncate">${escapeHtml(b.name)}</div><div class="text-xs text-zinc-400">${escapeHtml(b.author)}</div></div><div class="flex gap-1">${!b.approved?`<button onclick="approveBuild(${b.id})" class="px-3 rounded-lg bg-emerald-500/15 text-emerald-400">✓</button>`:''}<button onclick="deleteBuild(${b.id})" class="px-3 rounded-lg bg-red-500/15 text-red-400">⌫</button></div></div></div>`).join('')||'<p class="text-xs text-zinc-500 py-5 text-center">No hay elementos en esta sección.</p>';
+      refreshAdminMetrics();renderAdminTickets();
+    }
+    // Mantener sincronizados los tickets al cambiar de idioma, iniciar sesión o volver a la pestaña.
+    function changeLanguage(lang){currentLang=lang;localStorage.setItem('ub_lang',lang);applyTranslations();renderServerAnnouncements();renderAdminAnnouncements();}
+
     // ARRANQUE
     const savedLang = localStorage.getItem("ub_lang");
     if (savedLang && i18n[savedLang]) {
